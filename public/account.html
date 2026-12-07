@@ -1,0 +1,2070 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="Manage your TUK Library catalogue account, borrowed books, reading activity and personal settings.">
+
+  <title>My Account | TUK Library OPAC</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* =====================================================
+       ACCOUNT PAGE — KOHA-INSPIRED OPAC DESIGN
+       ===================================================== */
+
+    :root {
+      --account-primary: #174b73;
+      --account-dark: #123650;
+      --account-accent: #d99b36;
+      --account-bg: #f4f7fa;
+      --account-surface: #ffffff;
+      --account-border: #dfe6ed;
+      --account-muted: #687789;
+      --account-success: #16804a;
+      --account-warning: #a9680a;
+      --account-danger: #bd3434;
+      --account-radius: 14px;
+    }
+
+    body {
+      background: var(--account-bg);
+    }
+
+    body.dark {
+      --account-bg: #101a25;
+      --account-surface: #182635;
+      --account-border: #304253;
+      --account-muted: #b2bfcb;
+      color: #edf3f8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #e5a83d;
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 12px;
+      z-index: 9999;
+      background: var(--account-dark);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 8px;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .account-page {
+      width: min(1200px, calc(100% - 36px));
+      margin: 30px auto 60px;
+    }
+
+    .account-intro {
+      margin-bottom: 22px;
+    }
+
+    .account-intro h1 {
+      margin: 0 0 7px;
+      font-size: clamp(25px, 4vw, 32px);
+      color: var(--ink);
+    }
+
+    .account-intro p {
+      margin: 0;
+      color: var(--account-muted);
+      line-height: 1.6;
+    }
+
+    /* PROFILE HEADER */
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 26px;
+      background: var(--account-surface);
+      border: 1px solid var(--account-border);
+      border-radius: var(--account-radius);
+      box-shadow: 0 5px 18px rgba(20, 45, 70, .045);
+      margin-bottom: 22px;
+    }
+
+    .profile-avatar {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #174b73, #347eaa);
+      color: white;
+      font-size: 27px;
+      font-weight: 800;
+      overflow: hidden;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-info h2 {
+      margin: 0 0 5px;
+      color: var(--ink);
+      font-size: 21px;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-info p {
+      margin: 4px 0;
+      color: var(--account-muted);
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-bio {
+      color: var(--account-muted);
+      font-size: 13px;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .profile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    /* QUICK NAVIGATION */
+
+    .account-quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .account-quick-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      color: var(--account-primary);
+      background: var(--account-surface);
+      border: 1px solid var(--account-border);
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      transition: .2s ease;
+    }
+
+    .account-quick-nav a:hover {
+      background: var(--account-primary);
+      border-color: var(--account-primary);
+      color: white;
+    }
+
+    /* STATISTICS */
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      padding: 20px;
+      background: var(--account-surface);
+      border: 1px solid var(--account-border);
+      border-radius: var(--account-radius);
+      min-width: 0;
+    }
+
+    .stat-icon {
+      font-size: 21px;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-size: 29px;
+      font-weight: 800;
+      color: var(--account-primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      color: var(--account-muted);
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    /* GENERAL SECTIONS */
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+      gap: 22px;
+      align-items: start;
+      margin-top: 25px;
+    }
+
+    .main-column,
+    .sidebar-column {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .dash-section {
+      background: var(--account-surface);
+      border: 1px solid var(--account-border);
+      border-radius: var(--account-radius);
+      padding: 23px;
+      min-width: 0;
+      box-shadow: 0 4px 14px rgba(20, 45, 70, .035);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 17px;
+    }
+
+    .section-heading h2,
+    .dash-section > h2 {
+      color: var(--ink);
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .section-heading a,
+    .dash-section > h2 a {
+      color: var(--account-primary);
+      font-size: 13px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .section-heading a:hover,
+    .dash-section > h2 a:hover {
+      text-decoration: underline;
+    }
+
+    .section-description {
+      color: var(--account-muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 7px 0 16px;
+    }
+
+    /* LOAN SEARCH */
+
+    .loan-tools {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .loan-tools input,
+    .loan-tools select {
+      flex: 1;
+      min-width: 150px;
+      padding: 11px 13px;
+      border: 1px solid var(--account-border);
+      border-radius: 9px;
+      background: var(--account-surface);
+      color: var(--ink);
+    }
+
+    .loan-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .loan-table {
+      width: 100%;
+      min-width: 550px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .loan-table th {
+      background: var(--account-bg);
+      color: var(--account-muted);
+      text-align: left;
+      font-size: 12px;
+      padding: 13px 11px;
+      font-weight: 700;
+    }
+
+    .loan-table td {
+      border-bottom: 1px solid var(--account-border);
+      padding: 14px 11px;
+      color: var(--ink);
+      vertical-align: middle;
+    }
+
+    .loan-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .loan-title {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .loan-author {
+      color: var(--account-muted);
+      font-size: 12px;
+    }
+
+    .loan-status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-active {
+      background: #e2f4e9;
+      color: #176c3b;
+    }
+
+    .status-due {
+      background: #fff0d8;
+      color: #895400;
+    }
+
+    .status-overdue {
+      background: #fbe5e5;
+      color: #a32929;
+    }
+
+    .status-returned {
+      background: #e7edf3;
+      color: #42566a;
+    }
+
+    body.dark .status-active {
+      background: #1b4934;
+      color: #a9e8bf;
+    }
+
+    body.dark .status-due {
+      background: #574322;
+      color: #ffda9a;
+    }
+
+    body.dark .status-overdue {
+      background: #552e32;
+      color: #ffc1c1;
+    }
+
+    body.dark .status-returned {
+      background: #304253;
+      color: #d1dfeb;
+    }
+
+    .loan-return-btn {
+      border: 1px solid var(--account-primary);
+      color: var(--account-primary);
+      background: transparent;
+      padding: 7px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .loan-return-btn:hover {
+      color: white;
+      background: var(--account-primary);
+    }
+
+    .loan-return-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    /* ACTIVITY */
+
+    .activity-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .activity-item {
+      display: flex;
+      gap: 13px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--account-border);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--account-bg);
+      font-size: 17px;
+    }
+
+    .activity-content {
+      min-width: 0;
+    }
+
+    .activity-content h3 {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 2px 0 5px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .activity-content a {
+      color: var(--account-primary);
+      text-decoration: none;
+    }
+
+    .activity-content a:hover {
+      text-decoration: underline;
+    }
+
+    .activity-content p {
+      margin: 0;
+      color: var(--account-muted);
+      font-size: 12px;
+    }
+
+    /* FAVOURITES */
+
+    .favourites-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .favourite-card {
+      border: 1px solid var(--account-border);
+      border-radius: 10px;
+      padding: 11px;
+      text-decoration: none;
+      color: var(--ink);
+      min-width: 0;
+      transition: .2s ease;
+    }
+
+    .favourite-card:hover {
+      border-color: var(--account-primary);
+      transform: translateY(-2px);
+    }
+
+    .favourite-card img,
+    .favourite-cover {
+      width: 100%;
+      height: 115px;
+      object-fit: contain;
+      border-radius: 7px;
+      background: var(--account-bg);
+      margin-bottom: 9px;
+    }
+
+    .favourite-cover {
+      display: grid;
+      place-items: center;
+      font-size: 35px;
+    }
+
+    .favourite-title {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.4;
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .favourite-author {
+      display: block;
+      color: var(--account-muted);
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
+    /* READING PROGRESS */
+
+    .reading-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--account-border);
+      align-items: center;
+    }
+
+    .reading-item:last-child {
+      border-bottom: none;
+    }
+
+    .reading-cover {
+      width: 54px;
+      height: 68px;
+      border-radius: 6px;
+      object-fit: contain;
+      background: var(--account-bg);
+      flex-shrink: 0;
+    }
+
+    .reading-cover-fallback {
+      width: 54px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      background: var(--account-bg);
+      border-radius: 6px;
+      font-size: 23px;
+      flex-shrink: 0;
+    }
+
+    .reading-details {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .reading-details a {
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .reading-details a:hover {
+      color: var(--account-primary);
+      text-decoration: underline;
+    }
+
+    .reading-details p {
+      color: var(--account-muted);
+      font-size: 11px;
+      margin: 5px 0;
+    }
+
+    /* EMPTY STATES */
+
+    .empty-state {
+      padding: 25px 15px;
+      text-align: center;
+      color: var(--account-muted);
+      font-size: 13px;
+      line-height: 1.7;
+      border: 1px dashed var(--account-border);
+      border-radius: 10px;
+    }
+
+    .empty-state-icon {
+      display: block;
+      font-size: 29px;
+      margin-bottom: 9px;
+    }
+
+    .empty-state a {
+      color: var(--account-primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    /* SETTINGS */
+
+    .settings-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      background: var(--account-surface);
+      border: 1px solid var(--account-border);
+      padding: 19px 22px;
+      border-radius: var(--account-radius);
+      margin-top: 25px;
+    }
+
+    .settings-toggle h2 {
+      margin: 0 0 5px;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .settings-toggle p {
+      margin: 0;
+      color: var(--account-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #aab5c0;
+      border-radius: 30px;
+      transition: .25s;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 4px;
+      bottom: 4px;
+      border-radius: 50%;
+      background: white;
+      transition: .25s;
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--account-primary);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(22px);
+    }
+
+    .switch input:focus-visible + .switch-slider {
+      outline: 3px solid #e5a83d;
+      outline-offset: 3px;
+    }
+
+    .secure-settings {
+      display: none;
+      margin-top: 18px;
+    }
+
+    .secure-settings.show {
+      display: block;
+      animation: fadeIn .25s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .settings-form label {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      margin: 14px 0 7px;
+    }
+
+    .settings-form input,
+    .settings-form textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--account-border);
+      border-radius: 8px;
+      background: var(--account-surface);
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .settings-form textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    .settings-form input:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .settings-form button {
+      width: 100%;
+      margin-top: 17px;
+    }
+
+    .password-input-wrap {
+      display: flex;
+      gap: 7px;
+    }
+
+    .password-input-wrap input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .password-visibility {
+      padding: 0 10px;
+      border: 1px solid var(--account-border);
+      border-radius: 8px;
+      background: var(--account-bg);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .form-note {
+      color: var(--account-muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    /* GENERAL BUTTONS */
+
+    .account-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: .2s ease;
+    }
+
+    .account-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .account-btn-primary {
+      background: var(--account-primary);
+      color: white;
+    }
+
+    .account-btn-primary:hover {
+      background: var(--account-dark);
+    }
+
+    .account-btn-outline {
+      background: transparent;
+      border-color: var(--account-border);
+      color: var(--ink);
+    }
+
+    .account-btn-outline:hover {
+      border-color: var(--account-primary);
+      color: var(--account-primary);
+    }
+
+    .account-btn-danger {
+      background: transparent;
+      border-color: var(--account-danger);
+      color: var(--account-danger);
+    }
+
+    .account-btn-danger:hover {
+      background: var(--account-danger);
+      color: white;
+    }
+
+    .account-footer {
+      margin-top: 35px;
+      padding: 20px 0;
+      border-top: 1px solid var(--account-border);
+      text-align: center;
+      color: var(--account-muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 850px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .account-page {
+        width: calc(100% - 24px);
+        margin-top: 20px;
+      }
+
+      .profile-header {
+        padding: 17px;
+        flex-wrap: wrap;
+      }
+
+      .profile-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 22px;
+      }
+
+      .profile-info h2 {
+        font-size: 18px;
+      }
+
+      .profile-actions {
+        width: 100%;
+      }
+
+      .profile-actions .account-btn {
+        flex: 1;
+      }
+
+      .stats-grid {
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 14px;
+      }
+
+      .stat-value {
+        font-size: 24px;
+      }
+
+      .dash-section {
+        padding: 16px;
+      }
+
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .favourites-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .settings-toggle {
+        padding: 15px;
+      }
+
+      .account-quick-nav a {
+        flex: 1 1 calc(50% - 10px);
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <a class="logo" href="index.html" aria-label="TUK Library Catalogue homepage">
+      <span class="logo-mark">OPAC</span>
+      <span class="logo-text">TUK Library Catalogue</span>
+    </a>
+
+    <nav class="topnav" id="topnav" aria-label="Main navigation"></nav>
+  </header>
+
+  <main class="account-page" id="main-content">
+
+    <!-- PAGE INTRODUCTION -->
+
+    <section class="account-intro">
+      <h1>My Library Account</h1>
+      <p>Manage your library activity, borrowed books, reading progress and personal information.</p>
+    </section>
+
+    <!-- PROFILE HEADER -->
+
+    <section class="profile-header" aria-label="User profile">
+
+      <div class="profile-avatar" id="avatar" aria-hidden="true">?</div>
+
+      <div class="profile-info">
+        <h2 id="p-name">Loading account...</h2>
+        <p id="p-email"></p>
+        <div class="profile-bio" id="p-bio"></div>
+      </div>
+
+      <div class="profile-actions">
+        <button class="account-btn account-btn-outline"
+                type="button"
+                onclick="openProfileSettings()">
+          Edit Profile
+        </button>
+
+        <button class="account-btn account-btn-danger"
+                type="button"
+                onclick="logout()">
+          Log Out
+        </button>
+      </div>
+
+    </section>
+
+    <!-- QUICK NAVIGATION -->
+
+    <nav class="account-quick-nav" aria-label="Account shortcuts">
+      <a href="index.html">⌂ Catalogue Home</a>
+      <a href="results.html?q=">⌕ Search Books</a>
+      <a href="history.html">◷ Reading History</a>
+      <a href="favourites.html">♡ Favourites</a>
+    </nav>
+
+    <!-- ACCOUNT STATISTICS -->
+
+    <section class="stats-grid" aria-label="Account statistics">
+
+      <div class="stat-card">
+        <div class="stat-icon" aria-hidden="true">📚</div>
+        <div class="stat-value" id="stat-loans">0</div>
+        <div class="stat-label">Total Loans</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" aria-hidden="true">✍️</div>
+        <div class="stat-value" id="stat-reviews">0</div>
+        <div class="stat-label">Reviews Written</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" aria-hidden="true">♡</div>
+        <div class="stat-value" id="stat-favs">0</div>
+        <div class="stat-label">Favourite Books</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" aria-hidden="true">📖</div>
+        <div class="stat-value" id="stat-reading">0</div>
+        <div class="stat-label">Books Started</div>
+      </div>
+
+    </section>
+
+    <!-- ACCOUNT SETTINGS TOGGLE -->
+
+    <section class="settings-toggle">
+
+      <div>
+        <h2>Account Security & Personal Settings</h2>
+        <p>Update your profile information or change your account password.</p>
+      </div>
+
+      <label class="switch">
+        <input
+          type="checkbox"
+          id="secure-toggle"
+          aria-controls="secure-settings"
+          aria-expanded="false"
+          onchange="toggleSecureSettings()">
+
+        <span class="switch-slider"></span>
+      </label>
+
+    </section>
+
+    <!-- SETTINGS FORMS -->
+
+    <section class="secure-settings" id="secure-settings">
+
+      <div class="settings-grid">
+
+        <div class="dash-section">
+
+          <h2>Edit Personal Information</h2>
+
+          <p class="section-description">
+            Keep your account information up to date.
+          </p>
+
+          <form class="settings-form" id="profile-form" onsubmit="updateProfile(event)">
+
+            <label for="edit-name">Full Name</label>
+            <input
+              type="text"
+              id="edit-name"
+              autocomplete="name"
+              maxlength="100"
+              required>
+
+            <label for="edit-email">Email Address</label>
+            <input
+              type="email"
+              id="edit-email"
+              autocomplete="email"
+              disabled
+              title="Email address cannot be changed here">
+
+            <p class="form-note">
+              Your registered email address cannot be edited from this page.
+            </p>
+
+            <label for="edit-bio">About Me</label>
+            <textarea
+              id="edit-bio"
+              maxlength="500"
+              placeholder="Tell us a little about yourself..."></textarea>
+
+            <label for="edit-genres">Favourite Genres</label>
+            <input
+              type="text"
+              id="edit-genres"
+              maxlength="200"
+              placeholder="e.g. Science Fiction, History, Technology">
+
+            <button type="submit" class="account-btn account-btn-primary" id="save-profile-btn">
+              Save Profile Changes
+            </button>
+
+          </form>
+
+        </div>
+
+        <div class="dash-section">
+
+          <h2>Change Password</h2>
+
+          <p class="section-description">
+            Use a strong password to help protect your library account.
+          </p>
+
+          <form class="settings-form" id="password-form" onsubmit="changePassword(event)">
+
+            <label for="curr-pass">Current Password</label>
+
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="curr-pass"
+                autocomplete="current-password"
+                required>
+
+              <button
+                type="button"
+                class="password-visibility"
+                onclick="togglePasswordVisibility('curr-pass', this)"
+                aria-label="Show current password">
+                Show
+              </button>
+            </div>
+
+            <label for="new-pass">New Password</label>
+
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="new-pass"
+                autocomplete="new-password"
+                minlength="6"
+                required>
+
+              <button
+                type="button"
+                class="password-visibility"
+                onclick="togglePasswordVisibility('new-pass', this)"
+                aria-label="Show new password">
+                Show
+              </button>
+            </div>
+
+            <p class="form-note">
+              Your new password must contain at least 6 characters.
+            </p>
+
+            <button type="submit" class="account-btn account-btn-outline" id="change-password-btn">
+              Update Password
+            </button>
+
+          </form>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- MAIN DASHBOARD -->
+
+    <div class="dashboard-layout">
+
+      <!-- LEFT COLUMN -->
+
+      <div class="main-column">
+
+        <!-- ACTIVE LOANS -->
+
+        <section class="dash-section" id="active-loans-section">
+
+          <div class="section-heading">
+            <h2>My Borrowed Books</h2>
+            <span id="loan-count" class="section-description"></span>
+          </div>
+
+          <p class="section-description">
+            View your currently borrowed books, check their due dates and return books when you are finished.
+          </p>
+
+          <div class="loan-tools" id="loan-tools" hidden>
+
+            <input
+              type="search"
+              id="loan-search"
+              placeholder="Search borrowed books..."
+              aria-label="Search borrowed books"
+              oninput="filterLoans()">
+
+            <select id="loan-filter"
+                    aria-label="Filter loans by status"
+                    onchange="filterLoans()">
+              <option value="all">All loan statuses</option>
+              <option value="active">On loan</option>
+              <option value="due">Due soon</option>
+              <option value="overdue">Overdue</option>
+            </select>
+
+          </div>
+
+          <div id="loans-table" aria-live="polite">
+            <div class="empty-state">Loading your borrowed books...</div>
+          </div>
+
+        </section>
+
+        <!-- RECENT ACTIVITY -->
+
+        <section class="dash-section">
+
+          <div class="section-heading">
+            <h2>Recent Library Activity</h2>
+            <a href="history.html">View All →</a>
+          </div>
+
+          <p class="section-description">
+            Keep track of your recent catalogue activity.
+          </p>
+
+          <ul class="activity-list" id="activity-list" aria-live="polite">
+            <li class="empty-state">Loading your activity...</li>
+          </ul>
+
+        </section>
+
+        <!-- FAVOURITES -->
+
+        <section class="dash-section">
+
+          <div class="section-heading">
+            <h2>My Favourite Books</h2>
+            <a href="favourites.html">View All →</a>
+          </div>
+
+          <p class="section-description">
+            Your saved books are collected here for easier access.
+          </p>
+
+          <div class="favourites-grid" id="favs-list" aria-live="polite">
+            <p class="section-description">Loading favourites...</p>
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN -->
+
+      <aside class="sidebar-column">
+
+        <!-- READING PROGRESS -->
+
+        <section class="dash-section">
+
+          <div class="section-heading">
+            <h2>Continue Reading</h2>
+          </div>
+
+          <p class="section-description">
+            Return to books you have previously started reading.
+          </p>
+
+          <div id="reading-list" aria-live="polite">
+
+            <div class="empty-state">
+              <span class="empty-state-icon">📖</span>
+              Reading progress will appear here when available.
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ACCOUNT HELP -->
+
+        <section class="dash-section">
+
+          <h2>Account Help</h2>
+
+          <p class="section-description">
+            Need help using the library catalogue?
+          </p>
+
+          <div style="display:flex;flex-direction:column;gap:11px;">
+
+            <a href="index.html"
+               class="account-btn account-btn-outline">
+              Browse the Catalogue
+            </a>
+
+            <button type="button"
+                    class="account-btn account-btn-outline"
+                    onclick="openHelp()">
+              Ask a Librarian
+            </button>
+
+          </div>
+
+        </section>
+
+        <!-- ACCOUNT GUIDANCE -->
+
+        <section class="dash-section">
+
+          <h2>Library Account Tips</h2>
+
+          <ul style="padding-left:19px;color:var(--account-muted);font-size:12px;line-height:1.9;margin-bottom:0;">
+            <li>Check your loan due dates regularly.</li>
+            <li>Keep your account details up to date.</li>
+            <li>Save useful books to your favourites.</li>
+            <li>Use the catalogue search to discover resources.</li>
+            <li>Contact library staff if you need assistance.</li>
+          </ul>
+
+        </section>
+
+      </aside>
+
+    </div>
+
+    <footer class="account-footer">
+      <strong>TUK Library — Koha-Inspired OPAC Prototype</strong>
+      <p>Supporting easier discovery, access and management of library resources.</p>
+      <a href="index.html">Return to Catalogue Home</a>
+    </footer>
+
+  </main>
+
+  <script src="app.js"></script>
+
+  <script>
+
+    /* =====================================================
+       ACCOUNT DASHBOARD JAVASCRIPT
+       Existing backend endpoints are preserved.
+       ===================================================== */
+
+    if (!requireLoginOrRedirect()) {
+      throw new Error("Redirecting to login.");
+    }
+
+    let cachedUser = null;
+    let allLoans = [];
+    let dashboardLoading = false;
+
+    const $ = id => document.getElementById(id);
+
+    /* ---------- SAFE DISPLAY HELPERS ---------- */
+
+    function safeDate(value) {
+      if (!value) return "Not available";
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return "Not available";
+      }
+
+      return date.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function safeImageUrl(value) {
+      if (!value) return "";
+
+      try {
+        const url = new URL(value, window.location.origin);
+
+        if (url.protocol === "https:" || url.protocol === "http:") {
+          return url.href;
+        }
+
+        return "";
+      } catch {
+        return "";
+      }
+    }
+
+    function itemUrl(id) {
+      return "detail.html?id=" + encodeURIComponent(id);
+    }
+
+    function getLoanStatus(loan) {
+      if (loan.returned_at) {
+        return {
+          key: "returned",
+          label: "Returned",
+          className: "status-returned"
+        };
+      }
+
+      if (!loan.due_at) {
+        return {
+          key: "active",
+          label: "On Loan",
+          className: "status-active"
+        };
+      }
+
+      const dueDate = new Date(loan.due_at);
+
+      if (Number.isNaN(dueDate.getTime())) {
+        return {
+          key: "active",
+          label: "On Loan",
+          className: "status-active"
+        };
+      }
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const dueDay = new Date(dueDate);
+      dueDay.setHours(0, 0, 0, 0);
+
+      const difference = Math.ceil(
+        (dueDay - today) / (1000 * 60 * 60 * 24)
+      );
+
+      if (difference < 0) {
+        return {
+          key: "overdue",
+          label: "Overdue",
+          className: "status-overdue"
+        };
+      }
+
+      if (difference <= 3) {
+        return {
+          key: "due",
+          label: "Due Soon",
+          className: "status-due"
+        };
+      }
+
+      return {
+        key: "active",
+        label: "On Loan",
+        className: "status-active"
+      };
+    }
+
+    function showEmpty(container, message, icon = "📚") {
+      container.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-state-icon">${icon}</span>
+          ${escapeHtml(message)}
+        </div>
+      `;
+    }
+
+    function showSectionError(container, message) {
+      container.innerHTML = `
+        <div class="empty-state">
+          ${escapeHtml(message)}
+          <br>
+          <button class="account-btn account-btn-outline"
+                  style="margin-top:10px"
+                  type="button"
+                  onclick="loadDashboard()">
+            Try Again
+          </button>
+        </div>
+      `;
+    }
+
+    /* ---------- PROFILE SETTINGS ---------- */
+
+    function openProfileSettings() {
+      const toggle = $("secure-toggle");
+
+      if (!toggle.checked) {
+        toggle.checked = true;
+        toggleSecureSettings();
+      }
+
+      $("secure-settings").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      setTimeout(() => $("edit-name").focus(), 250);
+    }
+
+    function toggleSecureSettings() {
+      const checked = $("secure-toggle").checked;
+      const panel = $("secure-settings");
+
+      panel.classList.toggle("show", checked);
+
+      $("secure-toggle").setAttribute(
+        "aria-expanded",
+        String(checked)
+      );
+
+      if (checked && cachedUser) {
+        $("edit-name").value = cachedUser.name || "";
+        $("edit-email").value = cachedUser.email || "";
+        $("edit-bio").value = cachedUser.bio || "";
+        $("edit-genres").value = cachedUser.favourite_genres || "";
+      }
+    }
+
+    function closeSecureSettings() {
+      $("secure-toggle").checked = false;
+      toggleSecureSettings();
+    }
+
+    function togglePasswordVisibility(inputId, button) {
+      const input = $(inputId);
+
+      const showing = input.type === "text";
+
+      input.type = showing ? "password" : "text";
+      button.textContent = showing ? "Show" : "Hide";
+
+      button.setAttribute(
+        "aria-label",
+        showing ? "Show password" : "Hide password"
+      );
+    }
+
+    /* ---------- LOAD USER PROFILE ---------- */
+
+    async function loadProfile() {
+      const response = await apiFetch("/api/auth/me");
+
+      const user = response.user;
+
+      if (!user) {
+        throw new Error("Unable to retrieve your account information.");
+      }
+
+      cachedUser = user;
+
+      const name = user.name || "Library User";
+
+      $("avatar").textContent = name.trim().charAt(0).toUpperCase() || "?";
+      $("p-name").textContent = name;
+      $("p-email").textContent = user.email || "";
+      $("p-bio").textContent = user.bio || "Welcome to your library account.";
+
+      $("edit-name").value = user.name || "";
+      $("edit-email").value = user.email || "";
+      $("edit-bio").value = user.bio || "";
+      $("edit-genres").value = user.favourite_genres || "";
+    }
+
+    /* ---------- LOAD STATISTICS ---------- */
+
+    async function loadStatistics() {
+      const stats = await apiFetch("/api/stats");
+
+      $("stat-loans").textContent = stats.borrowed ?? 0;
+      $("stat-reviews").textContent = stats.reviewed ?? 0;
+      $("stat-favs").textContent = stats.favourites ?? 0;
+      $("stat-reading").textContent = stats.reading ?? 0;
+    }
+
+    /* ---------- LOAD BORROWED BOOKS ---------- */
+
+    async function loadLoans() {
+      const response = await apiFetch("/api/loans");
+
+      allLoans = Array.isArray(response.loans)
+        ? response.loans
+        : [];
+
+      const activeLoans = allLoans.filter(loan => !loan.returned_at);
+
+      $("loan-count").textContent =
+        activeLoans.length + " active loan" +
+        (activeLoans.length === 1 ? "" : "s");
+
+      $("loan-tools").hidden = activeLoans.length === 0;
+
+      renderLoans(activeLoans);
+    }
+
+    function renderLoans(loans) {
+      const container = $("loans-table");
+
+      if (!loans.length) {
+        showEmpty(
+          container,
+          "You have no active borrowed books. Browse the catalogue to discover books and other resources.",
+          "📚"
+        );
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="loan-table-wrap">
+          <table class="loan-table">
+            <thead>
+              <tr>
+                <th scope="col">Book Details</th>
+                <th scope="col">Due Date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${loans.map(loan => {
+                const status = getLoanStatus(loan);
+
+                return `
+                  <tr>
+                    <td>
+                      <a class="loan-title"
+                         href="${itemUrl(loan.item_id)}">
+                        ${escapeHtml(loan.title || "Untitled Book")}
+                      </a>
+
+                      <span class="loan-author">
+                        ${escapeHtml(loan.author || "Author unavailable")}
+                      </span>
+                    </td>
+
+                    <td>${safeDate(loan.due_at)}</td>
+
+                    <td>
+                      <span class="loan-status ${status.className}">
+                        ${status.label}
+                      </span>
+                    </td>
+
+                    <td>
+                      <button
+                        class="loan-return-btn"
+                        type="button"
+                        onclick="returnBook(${Number(loan.id)})"
+                        ${status.key === "overdue" ? 'title="Return overdue book"' : 'title="Return this book"'}>
+                        Return
+                      </button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* ---------- SEARCH AND FILTER LOANS ---------- */
+
+    function filterLoans() {
+      const query = $("loan-search").value.trim().toLowerCase();
+      const selected = $("loan-filter").value;
+
+      let filtered = allLoans.filter(loan => !loan.returned_at);
+
+      filtered = filtered.filter(loan => {
+        const title = (loan.title || "").toLowerCase();
+        const author = (loan.author || "").toLowerCase();
+
+        return title.includes(query) || author.includes(query);
+      });
+
+      if (selected !== "all") {
+        filtered = filtered.filter(loan => {
+          return getLoanStatus(loan).key === selected;
+        });
+      }
+
+      renderLoans(filtered);
+    }
+
+    /* ---------- RETURN A BOOK ---------- */
+
+    async function returnBook(loanId) {
+      const confirmed = window.confirm(
+        "Are you sure you want to return this borrowed book?"
+      );
+
+      if (!confirmed) return;
+
+      const buttons = document.querySelectorAll(".loan-return-btn");
+
+      buttons.forEach(button => button.disabled = true);
+
+      try {
+        await apiFetch("/api/loans/" + encodeURIComponent(loanId) + "/return", {
+          method: "POST"
+        });
+
+        showToast("Book returned successfully!");
+
+        await Promise.allSettled([
+          loadLoans(),
+          loadStatistics(),
+          loadActivity()
+        ]);
+
+      } catch (error) {
+        showToast(error.message || "Unable to return this book.", true);
+
+        buttons.forEach(button => button.disabled = false);
+      }
+    }
+
+    /* ---------- LOAD RECENT ACTIVITY ---------- */
+
+    async function loadActivity() {
+      const container = $("activity-list");
+
+      const response = await apiFetch("/api/history");
+
+      const history = Array.isArray(response.history)
+        ? response.history
+        : [];
+
+      const recent = history.slice(0, 5);
+
+      if (!recent.length) {
+        showEmpty(
+          container,
+          "Your recent library activity will appear here as you use the catalogue.",
+          "◷"
+        );
+        return;
+      }
+
+      container.innerHTML = recent.map(activity => {
+        const actions = {
+          borrow: { icon: "📖", label: "Borrowed" },
+          return: { icon: "✅", label: "Returned" },
+          view: { icon: "👀", label: "Viewed" }
+        };
+
+        const action = actions[activity.action] || {
+          icon: "📚",
+          label: "Activity"
+        };
+
+        return `
+          <li class="activity-item">
+
+            <div class="activity-icon" aria-hidden="true">
+              ${action.icon}
+            </div>
+
+            <div class="activity-content">
+
+              <h3>
+                ${action.label}
+                <a href="${itemUrl(activity.item_id)}">
+                  ${escapeHtml(activity.title || "Library Resource")}
+                </a>
+              </h3>
+
+              <p>${safeDate(activity.created_at)}</p>
+
+            </div>
+
+          </li>
+        `;
+      }).join("");
+    }
+
+    /* ---------- LOAD FAVOURITES ---------- */
+
+    async function loadFavourites() {
+      const container = $("favs-list");
+
+      const response = await apiFetch("/api/favourites");
+
+      const items = Array.isArray(response.items)
+        ? response.items
+        : [];
+
+      if (!items.length) {
+        showEmpty(
+          container,
+          "You have not saved any favourite books yet. Explore the catalogue and save useful resources.",
+          "♡"
+        );
+        return;
+      }
+
+      container.innerHTML = items.slice(0, 4).map(book => {
+        const coverUrl = safeImageUrl(book.cover_url);
+
+        const cover = coverUrl
+          ? `<img src="${escapeHtml(coverUrl)}"
+                  alt="Cover of ${escapeHtml(book.title || "book")}"
+                  loading="lazy"
+                  onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+             <div class="favourite-cover" hidden>📘</div>`
+          : `<div class="favourite-cover" aria-hidden="true">📘</div>`;
+
+        return `
+          <a class="favourite-card"
+             href="${itemUrl(book.id)}">
+
+            ${cover}
+
+            <span class="favourite-title">
+              ${escapeHtml(book.title || "Untitled Book")}
+            </span>
+
+            <span class="favourite-author">
+              ${escapeHtml(book.author || "Author unavailable")}
+            </span>
+
+          </a>
+        `;
+      }).join("");
+    }
+
+    /* ---------- LOAD READING PROGRESS ---------- */
+
+    async function loadReadingProgress() {
+      const container = $("reading-list");
+
+      try {
+        const response = await apiFetch("/api/reading");
+
+        const items = Array.isArray(response.items)
+          ? response.items
+          : Array.isArray(response.reading)
+            ? response.reading
+            : Array.isArray(response.progress)
+              ? response.progress
+              : [];
+
+        if (!items.length) {
+          showEmpty(
+            container,
+            "Books you start reading will appear here when reading progress is available.",
+            "📖"
+          );
+          return;
+        }
+
+        container.innerHTML = items.slice(0, 5).map(book => {
+          const coverUrl = safeImageUrl(book.cover_url);
+
+          const cover = coverUrl
+            ? `<img class="reading-cover"
+                    src="${escapeHtml(coverUrl)}"
+                    alt=""
+                    loading="lazy">`
+            : `<div class="reading-cover-fallback" aria-hidden="true">📘</div>`;
+
+          return `
+            <div class="reading-item">
+
+              ${cover}
+
+              <div class="reading-details">
+                <a href="${itemUrl(book.item_id ?? book.id)}">
+                  ${escapeHtml(book.title || "Reading Resource")}
+                </a>
+
+                <p>${escapeHtml(book.author || "Library resource")}</p>
+              </div>
+
+            </div>
+          `;
+        }).join("");
+
+      } catch (error) {
+        showEmpty(
+          container,
+          "Reading progress is currently unavailable.",
+          "📖"
+        );
+      }
+    }
+
+    /* ---------- UPDATE PROFILE ---------- */
+
+    async function updateProfile(event) {
+      event.preventDefault();
+
+      const button = $("save-profile-btn");
+
+      const name = $("edit-name").value.trim();
+      const bio = $("edit-bio").value.trim();
+      const favourite_genres = $("edit-genres").value.trim();
+
+      if (!name) {
+        showToast("Please enter your full name.", true);
+        $("edit-name").focus();
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Saving...";
+
+      try {
+        const response = await apiFetch("/api/profile", {
+          method: "PUT",
+          body: JSON.stringify({
+            name,
+            bio,
+            favourite_genres
+          })
+        });
+
+        const user = response.user;
+
+        if (user) {
+          cachedUser = user;
+          localStorage.setItem("user", JSON.stringify(user));
+        }
+
+        await loadProfile();
+
+        if (typeof renderNav === "function") {
+          renderNav();
+        }
+
+        showToast("Profile updated successfully!");
+
+        closeSecureSettings();
+
+      } catch (error) {
+        showToast(error.message || "Unable to update your profile.", true);
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "Save Profile Changes";
+      }
+    }
+
+    /* ---------- CHANGE PASSWORD ---------- */
+
+    async function changePassword(event) {
+      event.preventDefault();
+
+      const button = $("change-password-btn");
+
+      const currentPassword = $("curr-pass").value;
+      const newPassword = $("new-pass").value;
+
+      if (newPassword.length < 6) {
+        showToast("Your new password must contain at least 6 characters.", true);
+        return;
+      }
+
+      if (currentPassword === newPassword) {
+        showToast("Your new password must be different from your current password.", true);
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Updating...";
+
+      try {
+        await apiFetch("/api/profile/password", {
+          method: "POST",
+          body: JSON.stringify({
+            currentPassword,
+            newPassword
+          })
+        });
+
+        showToast("Password updated successfully!");
+
+        $("password-form").reset();
+
+        document.querySelectorAll(".password-visibility").forEach(button => {
+          button.textContent = "Show";
+        });
+
+        $("curr-pass").type = "password";
+        $("new-pass").type = "password";
+
+        closeSecureSettings();
+
+      } catch (error) {
+        showToast(error.message || "Unable to update your password.", true);
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "Update Password";
+      }
+    }
+
+    /* ---------- LOAD DASHBOARD ---------- */
+
+    async function loadDashboard() {
+      if (dashboardLoading) return;
+
+      dashboardLoading = true;
+
+      const tasks = [
+        {
+          name: "Profile",
+          run: loadProfile
+        },
+        {
+          name: "Statistics",
+          run: loadStatistics
+        },
+        {
+          name: "Borrowed books",
+          run: loadLoans
+        },
+        {
+          name: "Recent activity",
+          run: loadActivity
+        },
+        {
+          name: "Favourites",
+          run: loadFavourites
+        },
+        {
+          name: "Reading progress",
+          run: loadReadingProgress
+        }
+      ];
+
+      try {
+        const results = await Promise.allSettled(
+          tasks.map(task => task.run())
+        );
+
+        const failures = results
+          .map((result, index) => ({
+            name: tasks[index].name,
+            result
+          }))
+          .filter(entry => entry.result.status === "rejected");
+
+        if (failures.length) {
+          console.warn(
+            "Some account sections could not be loaded:",
+            failures
+          );
+
+          const profileFailed = failures.some(
+            item => item.name === "Profile"
+          );
+
+          if (profileFailed) {
+            showToast("Some account information could not be loaded. Please refresh the page.", true);
+          }
+        }
+
+      } finally {
+        dashboardLoading = false;
+      }
+    }
+
+    /* ---------- START PAGE ---------- */
+
+    loadDashboard();
+
+  </script>
+
+</body>
+</html>

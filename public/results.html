@@ -1,0 +1,1330 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Search Results — TUK Library Catalogue</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .results-page {
+      max-width: 1250px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    .search-bar-top {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-bar-top .search-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-count {
+      margin: 15px 0 25px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .results-layout {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* FILTER SIDEBAR */
+
+    .filters {
+      position: sticky;
+      top: 20px;
+      background: #ffffff;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+
+    .filters-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filters h3 {
+      margin: 0;
+      color: #174b73;
+      font-size: 18px;
+    }
+
+    .clear-filters {
+      border: none;
+      background: none;
+      color: #174b73;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clear-filters:hover {
+      text-decoration: underline;
+    }
+
+    .filter-group {
+      margin-top: 22px;
+      padding-bottom: 17px;
+      border-bottom: 1px solid #edf0f3;
+    }
+
+    .filter-group:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .filter-group h4 {
+      margin: 0 0 12px;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .filter-group label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 10px 0;
+      color: #475569;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .filter-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #174b73;
+    }
+
+    .filter-select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .filter-select:focus {
+      border-color: #174b73;
+      box-shadow: 0 0 0 3px rgba(23, 75, 115, 0.12);
+    }
+
+    .filter-help {
+      display: block;
+      margin-top: 7px;
+      color: #94a3b8;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .filter-summary {
+      margin-top: 18px;
+      padding: 11px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* RESULT GROUPS */
+
+    .result-group {
+      margin-bottom: 35px;
+    }
+
+    .result-group h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      color: #174b73;
+      font-size: 21px;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 25px;
+      height: 25px;
+      padding: 0 7px;
+      border-radius: 20px;
+      background: #eaf1f7;
+      color: #174b73;
+      font-size: 12px;
+    }
+
+    /* RESULT CARDS */
+
+    .result-card {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding: 17px;
+      margin-bottom: 13px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    .result-card:hover {
+      border-color: #174b73;
+      box-shadow: 0 5px 18px rgba(23, 75, 115, 0.10);
+      transform: translateY(-2px);
+    }
+
+    .result-card:focus-visible {
+      outline: 3px solid #d99b36;
+      outline-offset: 3px;
+    }
+
+    .result-cover {
+      width: 100px;
+      min-width: 100px;
+      height: 140px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+    }
+
+    .result-cover img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+    }
+
+    .cover-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(145deg, #eaf1f7, #dce7f0);
+      color: #174b73;
+      text-align: center;
+    }
+
+    .cover-placeholder .cover-icon {
+      font-size: 36px;
+    }
+
+    .cover-placeholder small {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .result-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-info h3 {
+      margin: 3px 0 10px;
+      color: #174b73;
+      font-size: 18px;
+      line-height: 1.4;
+    }
+
+    .result-card:hover .result-info h3 {
+      text-decoration: underline;
+    }
+
+    .result-meta {
+      margin: 7px 0;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .result-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .result-badges .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge.available {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.checked {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge.peer {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .result-action {
+      display: inline-block;
+      margin-top: 12px;
+      color: #174b73;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* EMPTY AND ERROR STATES */
+
+    .empty-state {
+      padding: 35px 20px;
+      text-align: center;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+
+    .empty-state h2 {
+      color: #174b73;
+    }
+
+    .filter-error {
+      margin-top: 12px;
+      color: #991b1b;
+      font-size: 12px;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 760px) {
+      .results-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        position: static;
+        padding: 16px;
+      }
+
+      .filter-group {
+        margin-top: 16px;
+      }
+
+      .result-card {
+        gap: 13px;
+        padding: 12px;
+      }
+
+      .result-cover {
+        width: 78px;
+        min-width: 78px;
+        height: 112px;
+      }
+
+      .result-info h3 {
+        font-size: 15px;
+      }
+
+      .result-meta {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .results-page {
+        padding: 18px 12px 40px;
+      }
+
+      .search-bar-top {
+        gap: 6px;
+      }
+
+      .search-bar-top .search-btn {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .result-card {
+        gap: 10px;
+      }
+
+      .result-cover {
+        width: 68px;
+        min-width: 68px;
+        height: 100px;
+      }
+    }
+  </style>
+</head>
+
+<body data-page="results">
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="logo" onclick="window.location.href='index.html'">
+      <span class="logo-mark">TUK</span>
+      <span class="logo-text">Library Catalogue</span>
+    </div>
+
+    <nav class="topnav" id="topnav"></nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="page-wrap results-page">
+
+    <div class="search-bar-top">
+      <input
+        id="top-search"
+        class="search-input"
+        type="text"
+        placeholder="Search books, authors, subjects..."
+        aria-label="Search the library catalogue"
+        onkeydown="if(event.key === 'Enter') refine()"
+      >
+
+      <button class="search-btn" onclick="refine()">
+        Search
+      </button>
+    </div>
+
+    <p id="result-count" class="result-count" aria-live="polite">
+      Searching the catalogue...
+    </p>
+
+    <div class="results-layout">
+
+      <!-- FILTER SIDEBAR -->
+      <aside class="filters" aria-label="Catalogue filters">
+
+        <div class="filters-heading">
+          <h3>Refine Results</h3>
+
+          <button
+            type="button"
+            class="clear-filters"
+            onclick="clearFilters()"
+          >
+            Clear all
+          </button>
+        </div>
+
+        <div class="filter-group">
+          <h4>Resource Type</h4>
+
+          <select
+            id="f-type"
+            class="filter-select"
+            onchange="renderCards()"
+          >
+            <option value="">All resource types</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <h4>Availability</h4>
+
+          <label>
+            <input
+              type="checkbox"
+              id="f-available"
+              onchange="handleAvailabilityChange('available')"
+            >
+            Available now only
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              id="f-unavailable"
+              onchange="handleAvailabilityChange('unavailable')"
+            >
+            Checked out only
+          </label>
+        </div>
+
+        <div class="filter-group">
+          <h4>Author</h4>
+
+          <select
+            id="f-author"
+            class="filter-select"
+            onchange="renderCards()"
+          >
+            <option value="">All authors</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <h4>Publication Year</h4>
+
+          <select
+            id="f-year"
+            class="filter-select"
+            onchange="renderCards()"
+          >
+            <option value="">All years</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <h4>Subject / Category</h4>
+
+          <select
+            id="f-subject"
+            class="filter-select"
+            onchange="renderCards()"
+          >
+            <option value="">All subjects</option>
+          </select>
+
+          <small class="filter-help">
+            Options depend on the subject information provided by the catalogue.
+          </small>
+        </div>
+
+        <div class="filter-group">
+          <h4>Library Location</h4>
+
+          <select
+            id="f-location"
+            class="filter-select"
+            onchange="renderCards()"
+          >
+            <option value="">All locations</option>
+          </select>
+        </div>
+
+        <div class="filter-summary" id="filter-summary">
+          Use the filters to narrow your search results.
+        </div>
+
+      </aside>
+
+      <!-- SEARCH RESULTS -->
+      <main id="results-container" aria-live="polite">
+        <div class="empty-state">
+          <p>Loading catalogue results...</p>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- HELP BUTTON -->
+  <button
+    class="help-fab"
+    onclick="openHelp()"
+    aria-label="Open library search help"
+  >
+    ?
+  </button>
+
+  <!-- HELP WINDOW -->
+  <div id="help-overlay" class="overlay hidden">
+
+    <div class="overlay-card">
+
+      <button
+        class="overlay-close"
+        onclick="closeHelp()"
+        aria-label="Close help"
+      >
+        ✕
+      </button>
+
+      <h2>Need help finding something?</h2>
+
+      <ol class="help-steps">
+        <li>
+          <strong>Type what you need</strong>
+          in the search box.
+        </li>
+
+        <li>
+          <strong>Use the filters</strong>
+          to narrow your search by resource type, author, year or availability.
+        </li>
+
+        <li>
+          <strong>Click any result</strong>
+          to view its details and library location.
+        </li>
+      </ol>
+
+    </div>
+  </div>
+
+  <!-- EXISTING APPLICATION JAVASCRIPT -->
+  <script src="app.js"></script>
+
+  <!-- SEARCH RESULTS JAVASCRIPT -->
+  <script>
+    let allItems = [];
+    let catalogueFilters = {};
+
+    const q = getParam("q") || "";
+    const type = getParam("type") || "";
+
+    const searchInput = document.getElementById("top-search");
+    const resultCount = document.getElementById("result-count");
+    const resultsContainer = document.getElementById("results-container");
+
+    searchInput.value = q;
+
+    /* =========================================
+       GENERAL HELPERS
+    ========================================= */
+
+    function normalise(value) {
+      return String(value ?? "").trim().toLowerCase();
+    }
+
+    function fieldValue(item, names) {
+      for (const name of names) {
+        const value = item?.[name];
+
+        if (
+          value !== undefined &&
+          value !== null &&
+          String(value).trim() !== ""
+        ) {
+          return String(value).trim();
+        }
+      }
+
+      return "";
+    }
+
+    function splitValues(value) {
+      if (Array.isArray(value)) {
+        return value.flatMap(splitValues);
+      }
+
+      return String(value || "")
+        .split(/[,;|]/)
+        .map(value => value.trim())
+        .filter(Boolean);
+    }
+
+    function uniqueValues(values) {
+      const map = new Map();
+
+      values.forEach(value => {
+        splitValues(value).forEach(clean => {
+          const key = normalise(clean);
+
+          if (key && !map.has(key)) {
+            map.set(key, clean);
+          }
+        });
+      });
+
+      return [...map.values()].sort((a, b) =>
+        a.localeCompare(b, undefined, {
+          numeric: true,
+          sensitivity: "base"
+        })
+      );
+    }
+
+    function getResourceType(item) {
+      return normalise(
+        fieldValue(item, ["type", "resource_type", "item_type"]) || "other"
+      );
+    }
+
+    function getAuthor(item) {
+      return fieldValue(item, ["author", "authors"]);
+    }
+
+    function getYear(item) {
+      return fieldValue(item, [
+        "year",
+        "publication_year",
+        "published_year"
+      ]);
+    }
+
+    function getSubjects(item) {
+      return splitValues(
+        fieldValue(item, [
+          "subjects",
+          "subject",
+          "category",
+          "genre"
+        ])
+      );
+    }
+
+    function getLocation(item) {
+      return fieldValue(item, [
+        "location",
+        "library_location",
+        "branch",
+        "shelf_location"
+      ]);
+    }
+
+    function getAvailableCopies(item) {
+      const value = Number(item?.available_copies);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function getTotalCopies(item) {
+      const value = Number(item?.total_copies);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    /* =========================================
+       SEARCH AGAIN
+    ========================================= */
+
+    function refine() {
+      const value = searchInput.value.trim();
+
+      if (!value) {
+        searchInput.focus();
+        return;
+      }
+
+      let destination =
+        "results.html?q=" + encodeURIComponent(value);
+
+      if (type) {
+        destination += "&type=" + encodeURIComponent(type);
+      }
+
+      window.location.href = destination;
+    }
+
+    /* =========================================
+       SAFE COVER IMAGE
+    ========================================= */
+
+    function getSafeCoverUrl(value) {
+      if (!value || typeof value !== "string") {
+        return "";
+      }
+
+      try {
+        const url = new URL(value.trim(), window.location.origin);
+
+        if (
+          url.protocol === "http:" ||
+          url.protocol === "https:"
+        ) {
+          return url.href;
+        }
+
+        return "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function coverPlaceholder() {
+      return `
+        <div class="cover-placeholder">
+          <span class="cover-icon">📘</span>
+          <small>TUK LIBRARY</small>
+        </div>
+      `;
+    }
+
+    /* =========================================
+       FILTER OPTIONS
+
+       Uses options supplied by the backend
+       and combines them with current results.
+    ========================================= */
+
+    function getFilterArray(filters, possibleNames) {
+      for (const name of possibleNames) {
+        if (Array.isArray(filters?.[name])) {
+          return filters[name];
+        }
+      }
+
+      return [];
+    }
+
+    function populateSelect(id, values, firstLabel, sortYears = false) {
+      const select = document.getElementById(id);
+      const previousValue = select.value;
+
+      let options = uniqueValues(values);
+
+      if (sortYears) {
+        options.sort((a, b) => Number(b) - Number(a));
+      }
+
+      select.innerHTML = "";
+
+      const firstOption = document.createElement("option");
+      firstOption.value = "";
+      firstOption.textContent = firstLabel;
+
+      select.appendChild(firstOption);
+
+      options.forEach(value => {
+        const option = document.createElement("option");
+
+        option.value = value;
+        option.textContent = value;
+
+        select.appendChild(option);
+      });
+
+      if (
+        previousValue &&
+        [...select.options].some(
+          option => normalise(option.value) === normalise(previousValue)
+        )
+      ) {
+        select.value = previousValue;
+      }
+    }
+
+    function populateFilters(filters = {}) {
+      catalogueFilters = filters || {};
+
+      /*
+        Backend options should represent the complete catalogue.
+        Current search results are also included as a fallback.
+      */
+
+      const resourceTypes = [
+        ...getFilterArray(filters, [
+          "resourceTypes",
+          "resource_types",
+          "types"
+        ]),
+        ...allItems.map(item => getResourceType(item))
+      ];
+
+      const authors = [
+        ...getFilterArray(filters, ["authors", "author"]),
+        ...allItems.map(item => getAuthor(item))
+      ];
+
+      const years = [
+        ...getFilterArray(filters, ["years", "publicationYears"]),
+        ...allItems.map(item => getYear(item))
+      ];
+
+      const subjects = [
+        ...getFilterArray(filters, ["subjects", "categories"]),
+        ...allItems.flatMap(item => getSubjects(item))
+      ];
+
+      const locations = [
+        ...getFilterArray(filters, ["locations", "branches"]),
+        ...allItems.map(item => getLocation(item))
+      ];
+
+      populateSelect(
+        "f-type",
+        resourceTypes,
+        "All resource types"
+      );
+
+      populateSelect(
+        "f-author",
+        authors,
+        "All authors"
+      );
+
+      populateSelect(
+        "f-year",
+        years,
+        "All years",
+        true
+      );
+
+      populateSelect(
+        "f-subject",
+        subjects,
+        "All subjects"
+      );
+
+      populateSelect(
+        "f-location",
+        locations,
+        "All locations"
+      );
+
+      /*
+        Apply a type supplied in the URL after the options load.
+      */
+
+      if (type) {
+        const typeSelect = document.getElementById("f-type");
+
+        const matchingOption = [...typeSelect.options].find(
+          option => normalise(option.value) === normalise(type)
+        );
+
+        if (matchingOption) {
+          typeSelect.value = matchingOption.value;
+        }
+      }
+
+      console.log("Catalogue filter options received:", filters);
+      console.log("Resource type options:", resourceTypes);
+      console.log("Author options:", authors);
+      console.log("Year options:", years);
+      console.log("Subject options:", subjects);
+      console.log("Location options:", locations);
+    }
+
+    /* =========================================
+       LOAD SEARCH RESULTS
+    ========================================= */
+
+    async function load() {
+      if (!q.trim()) {
+        resultCount.textContent =
+          "Enter a search term to find catalogue resources.";
+
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <h2>Search the Catalogue</h2>
+            <p>Enter a book title, author, subject or keyword above.</p>
+          </div>
+        `;
+
+        document.getElementById("filter-summary").textContent =
+          "Search for a resource before applying filters.";
+
+        return;
+      }
+
+      try {
+        const endpoint =
+          "/api/search?q=" + encodeURIComponent(q);
+
+        /*
+          We intentionally load the search without restricting
+          the backend by type. The type dropdown filters the
+          returned search records on this page.
+        */
+
+        const data = await apiFetch(endpoint);
+
+        allItems = Array.isArray(data.items)
+          ? data.items
+          : [];
+
+        populateFilters(data.filters || {});
+
+        const count = allItems.length;
+
+        resultCount.textContent =
+          count > 0
+            ? `Showing ${count} result(s) for "${q}"`
+            : `No results for "${q}".`;
+
+        renderCards();
+
+      } catch (error) {
+        console.error("Search loading error:", error);
+
+        resultCount.textContent =
+          "Unable to load search results.";
+
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <h2>Something went wrong</h2>
+            <p>${escapeHtml(error.message || "Please try again.")}</p>
+
+            <button class="btn-primary" onclick="load()">
+              Try Again
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    /* =========================================
+       AVAILABILITY FILTERS
+    ========================================= */
+
+    function handleAvailabilityChange(changed) {
+      const available =
+        document.getElementById("f-available");
+
+      const unavailable =
+        document.getElementById("f-unavailable");
+
+      /*
+        Prevent both opposite availability options
+        from being selected at the same time.
+      */
+
+      if (changed === "available" && available.checked) {
+        unavailable.checked = false;
+      }
+
+      if (changed === "unavailable" && unavailable.checked) {
+        available.checked = false;
+      }
+
+      renderCards();
+    }
+
+    /* =========================================
+       APPLY FILTERS
+    ========================================= */
+
+    function getFilteredItems() {
+      const selectedType =
+        normalise(document.getElementById("f-type").value);
+
+      const selectedAuthor =
+        normalise(document.getElementById("f-author").value);
+
+      const selectedYear =
+        normalise(document.getElementById("f-year").value);
+
+      const selectedSubject =
+        normalise(document.getElementById("f-subject").value);
+
+      const selectedLocation =
+        normalise(document.getElementById("f-location").value);
+
+      const onlyAvailable =
+        document.getElementById("f-available").checked;
+
+      const onlyUnavailable =
+        document.getElementById("f-unavailable").checked;
+
+      return allItems.filter(item => {
+        const availableCopies = getAvailableCopies(item);
+        const totalCopies = getTotalCopies(item);
+
+        if (
+          selectedType &&
+          getResourceType(item) !== selectedType
+        ) {
+          return false;
+        }
+
+        if (
+          selectedAuthor &&
+          normalise(getAuthor(item)) !== selectedAuthor
+        ) {
+          return false;
+        }
+
+        if (
+          selectedYear &&
+          normalise(getYear(item)) !== selectedYear
+        ) {
+          return false;
+        }
+
+        if (
+          selectedSubject &&
+          !getSubjects(item).some(
+            subject => normalise(subject) === selectedSubject
+          )
+        ) {
+          return false;
+        }
+
+        if (
+          selectedLocation &&
+          normalise(getLocation(item)) !== selectedLocation
+        ) {
+          return false;
+        }
+
+        if (onlyAvailable && availableCopies <= 0) {
+          return false;
+        }
+
+        if (
+          onlyUnavailable &&
+          (availableCopies > 0 || totalCopies <= 0)
+        ) {
+          return false;
+        }
+
+        return true;
+      });
+    }
+
+    /* =========================================
+       CLEAR ALL FILTERS
+    ========================================= */
+
+    function clearFilters() {
+      document.getElementById("f-type").value = "";
+      document.getElementById("f-author").value = "";
+      document.getElementById("f-year").value = "";
+      document.getElementById("f-subject").value = "";
+      document.getElementById("f-location").value = "";
+
+      document.getElementById("f-available").checked = false;
+      document.getElementById("f-unavailable").checked = false;
+
+      renderCards();
+    }
+
+    /* =========================================
+       CREATE RESULT CARD
+    ========================================= */
+
+    function card(r) {
+      const availableCopies = getAvailableCopies(r);
+      const isAvailable = availableCopies > 0;
+
+      const title = escapeHtml(
+        r.title || "Untitled Resource"
+      );
+
+      const author = escapeHtml(
+        getAuthor(r) || "Author not listed"
+      );
+
+      const journal = escapeHtml(r.journal || "");
+      const year = escapeHtml(getYear(r));
+      const location = escapeHtml(getLocation(r));
+      const callNumber = escapeHtml(r.call_number || "");
+
+      const itemType = getResourceType(r);
+      const coverUrl = getSafeCoverUrl(r.cover_url);
+
+      const cover = coverUrl
+        ? `
+          <div class="result-cover">
+            <img
+              src="${escapeHtml(coverUrl)}"
+              alt="Cover of ${title}"
+              loading="lazy"
+              class="catalogue-cover"
+            >
+          </div>
+        `
+        : `
+          <div class="result-cover">
+            ${coverPlaceholder()}
+          </div>
+        `;
+
+      const availabilityBadge = isAvailable
+        ? `<span class="badge available">Available (${availableCopies})</span>`
+        : `<span class="badge checked">Checked out</span>`;
+
+      const academicBadge = itemType === "article"
+        ? `<span class="badge peer">Academic Article</span>`
+        : "";
+
+      const metadata = itemType === "article"
+        ? `${journal || author}${year ? " · " + year : ""}`
+        : `${author}${year ? " · " + year : ""}`;
+
+      const locationDetails = [
+        location,
+        callNumber
+      ].filter(Boolean).join(" · ");
+
+      const itemId = encodeURIComponent(String(r.id));
+
+      return `
+        <a
+          class="result-card"
+          href="detail.html?id=${itemId}"
+          aria-label="View details for ${title}"
+        >
+          ${cover}
+
+          <div class="result-info">
+            <h3>${title}</h3>
+
+            <div class="result-meta">
+              ${metadata}
+            </div>
+
+            ${locationDetails
+              ? `<div class="result-meta">${locationDetails}</div>`
+              : ""
+            }
+
+            <div class="result-badges">
+              ${availabilityBadge}
+              ${academicBadge}
+            </div>
+
+            <span class="result-action">
+              View Resource Details →
+            </span>
+          </div>
+        </a>
+      `;
+    }
+
+    /* =========================================
+       HANDLE BROKEN COVER IMAGES
+    ========================================= */
+
+    function attachImageFallbacks() {
+      const images = resultsContainer.querySelectorAll(
+        ".catalogue-cover"
+      );
+
+      images.forEach(img => {
+        img.addEventListener("error", function () {
+          const placeholder = document.createElement("div");
+
+          placeholder.className = "cover-placeholder";
+
+          placeholder.innerHTML = `
+            <span class="cover-icon">📘</span>
+            <small>TUK LIBRARY</small>
+          `;
+
+          img.replaceWith(placeholder);
+        }, { once: true });
+      });
+    }
+
+    /* =========================================
+       DISPLAY FILTERED RESULTS
+    ========================================= */
+
+    function renderCards() {
+      const items = getFilteredItems();
+
+      const summary = document.getElementById("filter-summary");
+
+      summary.textContent =
+        `Displaying ${items.length} of ${allItems.length} matching catalogue records.`;
+
+      if (!items.length) {
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <h2>No matching resources found</h2>
+
+            <p>
+              Your current filters did not match any catalogue records.
+              Try changing or clearing your filters.
+            </p>
+
+            <button
+              class="btn-primary"
+              onclick="clearFilters()"
+            >
+              Clear Filters
+            </button>
+          </div>
+        `;
+
+        return;
+      }
+
+      const groups = [
+        { label: "📚 Books", type: "book" },
+        { label: "📄 Articles", type: "article" },
+        { label: "🎬 Videos & Media", type: "video" },
+        { label: "📖 Course Reserves", type: "reserve" }
+      ];
+
+      let displayedItems = [];
+
+      const groupHtml = groups.map(group => {
+        const groupItems = items.filter(item =>
+          getResourceType(item) === group.type
+        );
+
+        displayedItems.push(...groupItems);
+
+        if (!groupItems.length) {
+          return "";
+        }
+
+        return `
+          <section class="result-group">
+            <h2>
+              ${group.label}
+              <span class="badge-count">${groupItems.length}</span>
+            </h2>
+
+            ${groupItems.map(card).join("")}
+          </section>
+        `;
+      }).join("");
+
+      /*
+        Include any resource types not covered by the
+        predefined groups so that no search result is hidden.
+      */
+
+      const otherItems = items.filter(item =>
+        !groups.some(group =>
+          getResourceType(item) === group.type
+        )
+      );
+
+      let otherHtml = "";
+
+      if (otherItems.length) {
+        otherHtml = `
+          <section class="result-group">
+            <h2>
+              📁 Other Resources
+              <span class="badge-count">${otherItems.length}</span>
+            </h2>
+
+            ${otherItems.map(card).join("")}
+          </section>
+        `;
+      }
+
+      resultsContainer.innerHTML = groupHtml + otherHtml;
+
+      attachImageFallbacks();
+    }
+
+    /* =========================================
+       START PAGE
+    ========================================= */
+
+    load();
+
+  </script>
+
+</body>
+</html>

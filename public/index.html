@@ -1,0 +1,1917 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="description"
+    content="Search the TUK Library Online Public Access Catalogue. Discover books, journals and academic resources, view availability and manage your library account."
+  >
+
+  <meta name="theme-color" content="#123650">
+
+  <title>TUK Library Catalogue | Online Public Access Catalogue</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --opac-primary: #174b73;
+      --opac-dark: #123650;
+      --opac-accent: #d99b36;
+      --opac-bg: #f4f6f8;
+      --opac-white: #ffffff;
+      --opac-text: #263747;
+      --opac-muted: #687888;
+      --opac-border: #dce3e9;
+      --opac-radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--opac-bg);
+      color: var(--opac-text);
+      font-family: Arial, Helvetica, sans-serif;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -50px;
+      left: 10px;
+      background: white;
+      color: var(--opac-dark);
+      padding: 10px;
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      top: 10px;
+    }
+
+    /* HEADER */
+
+    .topbar {
+      background: var(--opac-dark);
+      color: white;
+      min-height: 72px;
+      padding: 12px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: white;
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .logo-mark {
+      background: white;
+      color: var(--opac-dark);
+      padding: 10px 13px;
+      border-radius: 5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .logo-text {
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .topnav a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .topnav a:hover {
+      text-decoration: underline;
+    }
+
+    /* MAIN NAVIGATION */
+
+    .opac-navigation {
+      background: white;
+      border-bottom: 1px solid var(--opac-border);
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      min-height: 49px;
+      flex-wrap: wrap;
+    }
+
+    .opac-navigation a {
+      color: var(--opac-primary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 16px 0;
+    }
+
+    .opac-navigation a:hover {
+      color: #a66b12;
+    }
+
+    /* WELCOME BANNER */
+
+    .welcome-banner {
+      margin: 22px auto 0;
+      width: 90%;
+      max-width: 1200px;
+      background: #eaf3fa;
+      border: 1px solid #c9deed;
+      border-left: 5px solid var(--opac-primary);
+      border-radius: var(--opac-radius);
+      padding: 17px 22px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .welcome-banner h3 {
+      margin: 0 0 5px;
+      color: var(--opac-dark);
+    }
+
+    .welcome-banner p {
+      margin: 0;
+      color: var(--opac-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .welcome-banner button {
+      background: var(--opac-primary);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 11px 17px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .welcome-banner button:hover {
+      background: var(--opac-dark);
+    }
+
+    /* HERO */
+
+    .opac-hero {
+      background: linear-gradient(120deg, #123650, #205b83);
+      padding: 58px 5% 48px;
+      color: white;
+      text-align: center;
+    }
+
+    .hero-label {
+      display: inline-block;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.22);
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-bottom: 17px;
+      letter-spacing: .4px;
+    }
+
+    .opac-hero h1 {
+      font-size: clamp(27px, 4vw, 40px);
+      line-height: 1.25;
+      max-width: 850px;
+      margin: 0 auto 13px;
+    }
+
+    .opac-hero > p {
+      color: #dce9f2;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+
+    /* SEARCH */
+
+    .opac-search-box {
+      max-width: 850px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 25px rgba(0,0,0,.15);
+      text-align: left;
+    }
+
+    .opac-search-box label {
+      display: block;
+      color: var(--opac-text);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+
+    .opac-search-row {
+      display: flex;
+      gap: 9px;
+    }
+
+    .opac-search-row input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #cbd5df;
+      border-radius: 5px;
+      padding: 14px;
+      font-size: 15px;
+      color: var(--opac-text);
+    }
+
+    .opac-search-row input:focus {
+      outline: 3px solid rgba(23,75,115,.15);
+      border-color: var(--opac-primary);
+    }
+
+    .opac-search-row button {
+      background: var(--opac-primary);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 0 26px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opac-search-row button:hover {
+      background: var(--opac-dark);
+    }
+
+    .search-options {
+      display: flex;
+      gap: 9px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-options button {
+      background: #edf2f6;
+      border: 1px solid #dce3e9;
+      color: var(--opac-primary);
+      border-radius: 5px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .search-options button:hover {
+      background: #dceaf4;
+      border-color: var(--opac-primary);
+    }
+
+    .advanced-search {
+      display: block;
+      text-align: right;
+      margin-top: 14px;
+      color: var(--opac-primary);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .advanced-search:hover {
+      text-decoration: underline;
+    }
+
+    .catalogue-note {
+      max-width: 850px;
+      margin: 21px auto 0;
+      padding: 0 10px;
+      color: #e1edf5;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .catalogue-note strong {
+      color: white;
+    }
+
+    /* MAIN CONTENT */
+
+    .opac-content {
+      width: 90%;
+      max-width: 1200px;
+      margin: 35px auto;
+    }
+
+    .home-section {
+      background: white;
+      border: 1px solid var(--opac-border);
+      border-radius: var(--opac-radius);
+      padding: 25px;
+      margin-bottom: 25px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+
+    .home-section h2 {
+      color: var(--opac-dark);
+      font-size: 21px;
+      margin: 0;
+    }
+
+    .section-heading a {
+      font-size: 13px;
+      color: var(--opac-primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .section-heading a:hover {
+      text-decoration: underline;
+    }
+
+    .section-sub {
+      color: var(--opac-muted);
+      font-size: 13px;
+      margin: 0 0 22px;
+      line-height: 1.7;
+    }
+
+    .section-message {
+      color: var(--opac-muted);
+      font-size: 13px;
+      padding: 15px 0;
+      line-height: 1.6;
+    }
+
+    /* READING ACTIVITY */
+
+    .continue-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 13px;
+    }
+
+    .continue-item {
+      border: 1px solid var(--opac-border);
+      border-radius: 7px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      cursor: pointer;
+      background: white;
+      transition: .2s ease;
+    }
+
+    .continue-item:hover {
+      border-color: var(--opac-primary);
+      background: #f8fbfd;
+    }
+
+    .mini-cover {
+      width: 55px;
+      height: 75px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #edf1f5;
+      border-radius: 3px;
+    }
+
+    .mini-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .continue-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .continue-info h4 {
+      margin: 2px 0 7px;
+      font-size: 13px;
+      color: var(--opac-dark);
+      line-height: 1.5;
+    }
+
+    .continue-info p {
+      color: var(--opac-muted);
+      font-size: 12px;
+      margin: 0 0 8px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e7edf1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar div {
+      height: 100%;
+      background: #2d8a66;
+      border-radius: 10px;
+    }
+
+    /* BOOK COLLECTIONS */
+
+    .book-grid,
+    .scroll-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 17px;
+    }
+
+    .book-card {
+      background: white;
+      border: 1px solid var(--opac-border);
+      border-radius: 7px;
+      padding: 12px;
+      cursor: pointer;
+      transition: .2s ease;
+      min-width: 0;
+    }
+
+    .book-card:hover {
+      border-color: var(--opac-primary);
+      box-shadow: 0 4px 13px rgba(0,0,0,.07);
+      transform: translateY(-2px);
+    }
+
+    .book-cover {
+      height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 11px;
+      overflow: hidden;
+      background: #edf1f5;
+      border-radius: 4px;
+    }
+
+    .book-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .book-title {
+      color: var(--opac-dark);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .book-author {
+      color: var(--opac-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .fallback-cover {
+      width: 100%;
+      height: 100%;
+      min-height: 100px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+      overflow: hidden;
+    }
+
+    .fallback-cover span {
+      font-size: 26px;
+      margin-bottom: 7px;
+    }
+
+    .fallback-cover h4 {
+      font-size: 11px;
+      line-height: 1.4;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .grad-1 { background: linear-gradient(135deg,#174b73,#327ca8); }
+    .grad-2 { background: linear-gradient(135deg,#6c477d,#a16b9c); }
+    .grad-3 { background: linear-gradient(135deg,#27664e,#62a17d); }
+    .grad-4 { background: linear-gradient(135deg,#a45b25,#d99b36); }
+    .grad-5 { background: linear-gradient(135deg,#344b66,#607f9e); }
+    .grad-6 { background: linear-gradient(135deg,#774b4b,#ad7777); }
+
+    /* SUBJECT BROWSING */
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .cat-card {
+      border: 1px solid var(--opac-border);
+      border-radius: 7px;
+      padding: 18px 12px;
+      background: #f9fbfc;
+      text-align: center;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .cat-card:hover {
+      background: #eaf3fa;
+      border-color: var(--opac-primary);
+      transform: translateY(-2px);
+    }
+
+    .cat-emoji {
+      font-size: 27px;
+      margin-bottom: 9px;
+    }
+
+    .cat-name {
+      color: var(--opac-dark);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: capitalize;
+      overflow-wrap: anywhere;
+    }
+
+    .cat-count {
+      color: var(--opac-muted);
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    /* LIBRARY SERVICES */
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 15px;
+    }
+
+    .service-card {
+      display: block;
+      padding: 19px;
+      background: #f8fafc;
+      border: 1px solid var(--opac-border);
+      border-radius: 7px;
+      text-decoration: none;
+      transition: .2s ease;
+    }
+
+    .service-card:hover {
+      border-color: var(--opac-primary);
+      background: #edf5fa;
+      transform: translateY(-2px);
+    }
+
+    .service-icon {
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+
+    .service-card h3 {
+      color: var(--opac-dark);
+      font-size: 15px;
+      margin: 0 0 7px;
+    }
+
+    .service-card p {
+      color: var(--opac-muted);
+      font-size: 12px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    /* FOOTER */
+
+    .site-footer {
+      background: var(--opac-dark);
+      color: white;
+      padding: 35px 5% 18px;
+      margin-top: 45px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+    }
+
+    .footer-col h4 {
+      margin: 0 0 13px;
+      font-size: 15px;
+    }
+
+    .footer-col a {
+      display: block;
+      color: #d5e1e9;
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .footer-col a:hover {
+      color: white;
+      text-decoration: underline;
+    }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 25px auto 0;
+      border-top: 1px solid rgba(255,255,255,.18);
+      padding-top: 16px;
+      color: #c5d4df;
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.9;
+    }
+
+    .footer-bottom a {
+      color: white;
+    }
+
+    /* HELP BUTTON AND DIALOG */
+
+    .help-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: var(--opac-accent);
+      color: #1e2933;
+      width: 47px;
+      height: 47px;
+      border-radius: 50%;
+      border: none;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 100;
+      box-shadow: 0 3px 12px rgba(0,0,0,.18);
+    }
+
+    .help-fab:hover {
+      background: #e9ad4c;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.58);
+      z-index: 200;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay-card {
+      background: white;
+      color: var(--opac-text);
+      width: 100%;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 10px;
+      padding: 25px;
+      position: relative;
+    }
+
+    .overlay-card h2 {
+      color: var(--opac-dark);
+      font-size: 20px;
+      padding-right: 25px;
+    }
+
+    .overlay-close {
+      position: absolute;
+      right: 15px;
+      top: 12px;
+      border: none;
+      background: none;
+      font-size: 21px;
+      cursor: pointer;
+    }
+
+    .help-steps {
+      line-height: 1.9;
+      padding-left: 22px;
+      font-size: 13px;
+    }
+
+    .help-steps li {
+      margin-bottom: 10px;
+    }
+
+    .overlay-contact {
+      color: var(--opac-muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    /* DARK MODE */
+
+    body.dark {
+      background: #111c27;
+      color: #e5edf5;
+    }
+
+    body.dark .opac-navigation {
+      background: #192938;
+      border-color: #344657;
+    }
+
+    body.dark .opac-navigation a {
+      color: #d9e8f5;
+    }
+
+    body.dark .welcome-banner {
+      background: #20374a;
+      border-color: #3b5b73;
+    }
+
+    body.dark .welcome-banner h3,
+    body.dark .home-section h2,
+    body.dark .book-title,
+    body.dark .continue-info h4,
+    body.dark .cat-name,
+    body.dark .service-card h3 {
+      color: #f0f6fb;
+    }
+
+    body.dark .welcome-banner p,
+    body.dark .section-sub,
+    body.dark .book-author,
+    body.dark .continue-info p,
+    body.dark .cat-count,
+    body.dark .service-card p,
+    body.dark .section-message {
+      color: #c1d0dc;
+    }
+
+    body.dark .home-section {
+      background: #192938;
+      border-color: #344657;
+    }
+
+    body.dark .book-card,
+    body.dark .continue-item,
+    body.dark .cat-card,
+    body.dark .service-card {
+      background: #203244;
+      border-color: #3a5063;
+    }
+
+    body.dark .book-card:hover,
+    body.dark .continue-item:hover,
+    body.dark .cat-card:hover,
+    body.dark .service-card:hover {
+      background: #293f52;
+      border-color: #6a9abe;
+    }
+
+    body.dark .book-cover,
+    body.dark .mini-cover {
+      background: #293d4e;
+    }
+
+    body.dark .opac-search-box {
+      background: #203244;
+    }
+
+    body.dark .opac-search-box label {
+      color: #e5edf5;
+    }
+
+    body.dark .opac-search-row input {
+      background: #152331;
+      color: #f0f5fa;
+      border-color: #536b7e;
+    }
+
+    body.dark .opac-search-row input::placeholder {
+      color: #aab9c7;
+    }
+
+    body.dark .search-options button {
+      background: #2a4053;
+      border-color: #50677b;
+      color: #e1edf7;
+    }
+
+    body.dark .search-options button:hover {
+      background: #36546d;
+    }
+
+    body.dark .advanced-search,
+    body.dark .section-heading a {
+      color: #a9d1ef;
+    }
+
+    body.dark .overlay-card {
+      background: #203244;
+      color: #e5edf5;
+    }
+
+    body.dark .overlay-card h2,
+    body.dark .overlay-close {
+      color: #f0f6fb;
+    }
+
+    body.dark .overlay-contact {
+      color: #c1d0dc;
+    }
+
+    body.dark .progress-bar {
+      background: #3a5063;
+    }
+
+    /* ACCESSIBILITY */
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    .book-card:focus-visible,
+    .cat-card:focus-visible,
+    .continue-item:focus-visible {
+      outline: 3px solid var(--opac-accent);
+      outline-offset: 3px;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media(max-width: 750px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .topnav {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .opac-navigation {
+        gap: 17px;
+      }
+
+      .footer-inner {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media(max-width: 600px) {
+      .logo-text {
+        font-size: 18px;
+      }
+
+      .opac-navigation {
+        gap: 14px;
+      }
+
+      .opac-navigation a {
+        font-size: 12px;
+        padding: 12px 0;
+      }
+
+      .opac-hero {
+        padding: 43px 5% 38px;
+      }
+
+      .opac-search-row {
+        flex-direction: column;
+      }
+
+      .opac-search-row button {
+        padding: 13px;
+      }
+
+      .welcome-banner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .home-section {
+        padding: 17px;
+      }
+
+      .footer-inner {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .book-cover {
+        height: 150px;
+      }
+
+      .book-grid,
+      .scroll-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .opac-content {
+        width: 92%;
+      }
+
+      .help-fab {
+        right: 15px;
+        bottom: 15px;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">
+    Skip to main content
+  </a>
+
+  <!-- HEADER -->
+
+  <header class="topbar">
+
+    <a class="logo" href="index.html" aria-label="TUK Library Catalogue home">
+      <span class="logo-mark">OPAC</span>
+      <span class="logo-text">TUK Library Catalogue</span>
+    </a>
+
+    <nav
+      class="topnav"
+      id="topnav"
+      aria-label="User account navigation"
+    ></nav>
+
+  </header>
+
+  <!-- MAIN NAVIGATION -->
+
+  <nav class="opac-navigation" aria-label="Catalogue navigation">
+
+    <a href="index.html" aria-current="page">Home</a>
+
+    <a href="results.html?q=">Search Catalogue</a>
+
+    <a href="results.html?q=&type=book">Books</a>
+
+    <a href="results.html?q=&type=article">Articles</a>
+
+    <a href="account.html">My Account</a>
+
+    <a href="#" onclick="openHelp(); return false;">Help</a>
+
+  </nav>
+
+  <!-- WELCOME BANNER -->
+
+  <div id="welcome-banner" class="welcome-banner">
+
+    <div>
+      <h3 id="welcome-title">Welcome back!</h3>
+
+      <p>
+        Manage your library account, view saved resources
+        and access your reading activity.
+      </p>
+    </div>
+
+    <button onclick="window.location.href='account.html'">
+      My Account
+    </button>
+
+  </div>
+
+  <!-- HERO AND SEARCH -->
+
+  <section class="opac-hero">
+
+    <div class="hero-label">
+      TUK LIBRARY ONLINE CATALOGUE
+    </div>
+
+    <h1>
+      Discover Knowledge. Explore Resources.
+    </h1>
+
+    <p>
+      Search, discover and explore books, journals and
+      academic resources listed in the TUK Library catalogue.
+    </p>
+
+    <form class="opac-search-box" id="home-search-form">
+
+      <label for="home-search">
+        Search the library catalogue
+      </label>
+
+      <div class="opac-search-row">
+
+        <input
+          id="home-search"
+          name="q"
+          type="search"
+          placeholder="Enter a title, author, subject or keyword..."
+          aria-label="Search the library catalogue"
+        >
+
+        <button type="submit">
+          Search Catalogue
+        </button>
+
+      </div>
+
+      <div class="search-options">
+
+        <button type="button" onclick="goSearch('book')">
+          📚 Search Books
+        </button>
+
+        <button type="button" onclick="goSearch('article')">
+          📄 Search Articles
+        </button>
+
+        <button type="button" onclick="goSearch()">
+          🔎 All Resources
+        </button>
+
+      </div>
+
+      <a class="advanced-search" href="results.html?q=">
+        Explore catalogue search and filters →
+      </a>
+
+    </form>
+
+    <div class="catalogue-note">
+
+      <strong>About the catalogue:</strong>
+
+      Search for physical and electronic resources, view
+      bibliographic information and check the access
+      information provided for each item. Online reading is
+      available only where an authorized digital resource
+      has been provided.
+
+    </div>
+
+  </section>
+
+  <!-- MAIN CONTENT -->
+
+  <main class="opac-content" id="main-content">
+
+    <!-- READING ACTIVITY -->
+
+    <section
+      class="home-section"
+      id="continue-section"
+      style="display:none"
+      aria-labelledby="continue-heading"
+    >
+
+      <div class="section-heading">
+        <h2 id="continue-heading">Your Reading Activity</h2>
+        <a href="account.html">My Account →</a>
+      </div>
+
+      <p class="section-sub">
+        Return to resources you previously opened in the
+        reading section of this prototype.
+      </p>
+
+      <div
+        class="continue-strip"
+        id="continue-strip"
+      ></div>
+
+    </section>
+
+    <!-- FEATURED RESOURCES -->
+
+    <section class="home-section" aria-labelledby="featured-heading">
+
+      <div class="section-heading">
+
+        <h2 id="featured-heading">Featured Resources</h2>
+
+        <a href="results.html?q=">
+          View all resources →
+        </a>
+
+      </div>
+
+      <p class="section-sub">
+        Explore selected books and other materials listed
+        in the library catalogue.
+      </p>
+
+      <div class="scroll-row" id="featured-row">
+
+        <p class="section-message">
+          Loading featured resources...
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- RECENTLY ADDED -->
+
+    <section class="home-section" aria-labelledby="new-heading">
+
+      <div class="section-heading">
+        <h2 id="new-heading">Recently Added Resources</h2>
+
+        <a href="results.html?q=">
+          Browse catalogue →
+        </a>
+      </div>
+
+      <p class="section-sub">
+        Discover recently added items in the library catalogue.
+      </p>
+
+      <div class="book-grid" id="new-row">
+
+        <p class="section-message">
+          Loading recently added resources...
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- SUBJECT BROWSING -->
+
+    <section class="home-section" aria-labelledby="subjects-heading">
+
+      <h2 id="subjects-heading">
+        Browse the Collection by Subject
+      </h2>
+
+      <p class="section-sub">
+        Find catalogue resources according to your academic
+        interests and subject areas.
+      </p>
+
+      <div class="cat-grid" id="cat-grid">
+
+        <p class="section-message">
+          Loading subject categories...
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- LIBRARY SERVICES -->
+
+    <section class="home-section" aria-labelledby="services-heading">
+
+      <h2 id="services-heading">Library Services</h2>
+
+      <p class="section-sub">
+        Access your library account and explore the available
+        catalogue services.
+      </p>
+
+      <div class="service-grid">
+
+        <a href="results.html?q=" class="service-card">
+
+          <div class="service-icon">🔎</div>
+
+          <h3>Search Catalogue</h3>
+
+          <p>
+            Find books and other resources using titles,
+            authors, subjects or keywords.
+          </p>
+
+        </a>
+
+        <a href="account.html" class="service-card">
+
+          <div class="service-icon">👤</div>
+
+          <h3>My Library Account</h3>
+
+          <p>
+            Access your personal account and available
+            library services.
+          </p>
+
+        </a>
+
+        <a href="account.html" class="service-card">
+
+          <div class="service-icon">📚</div>
+
+          <h3>My Library Records</h3>
+
+          <p>
+            View borrowing information, saved resources
+            and reading activity provided in your account.
+          </p>
+
+        </a>
+
+        <a href="results.html?q=" class="service-card">
+
+          <div class="service-icon">🌐</div>
+
+          <h3>Digital Resources</h3>
+
+          <p>
+            Find catalogue records with online access
+            information where electronic resources are available.
+          </p>
+
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+
+  <footer class="site-footer">
+
+    <div class="footer-inner">
+
+      <div class="footer-col">
+
+        <h4>TUK Library Catalogue</h4>
+
+        <a href="index.html">Home</a>
+
+        <a href="results.html?q=">Search Catalogue</a>
+
+        <a href="#" onclick="openHelp(); return false;">
+          Help and Support
+        </a>
+
+      </div>
+
+      <div class="footer-col">
+
+        <h4>Library Account</h4>
+
+        <a href="login.html">Log in</a>
+
+        <a href="register.html">Register</a>
+
+        <a href="account.html">My Account</a>
+
+      </div>
+
+      <div class="footer-col">
+
+        <h4>Library Information</h4>
+
+        <a href="mailto:library@tuk.ac.ke">
+          library@tuk.ac.ke
+        </a>
+
+        <span>Ground Floor, Main Library</span>
+
+        <span>Mon–Fri 8am–10pm</span>
+
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+
+      Book cover information provided by
+
+      <a
+        href="https://openlibrary.org"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open Library
+      </a>.
+
+      <br>
+
+      This is an independent Koha-inspired academic prototype.
+
+      <br><br>
+
+      © 2026 TUK Library — Koha-Inspired OPAC Prototype.
+
+    </div>
+
+  </footer>
+
+  <!-- HELP BUTTON -->
+
+  <button
+    class="help-fab"
+    id="help-button"
+    onclick="openHelp()"
+    aria-label="Open library help"
+    title="Library help"
+  >
+    ?
+  </button>
+
+  <!-- HELP DIALOG -->
+
+  <div
+    id="help-overlay"
+    class="overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="help-heading"
+    aria-hidden="true"
+  >
+
+    <div class="overlay-card">
+
+      <button
+        class="overlay-close"
+        onclick="closeHelp()"
+        aria-label="Close help"
+      >
+        ✕
+      </button>
+
+      <h2 id="help-heading">
+        How to Use the Library Catalogue
+      </h2>
+
+      <ol class="help-steps">
+
+        <li>
+          <strong>Search the catalogue:</strong>
+          Enter a book title, author, subject or keyword
+          to find library resources.
+        </li>
+
+        <li>
+          <strong>Browse the results:</strong>
+          Select a catalogue record to view its bibliographic
+          and item information.
+        </li>
+
+        <li>
+          <strong>Check availability:</strong>
+          Review the physical availability and location
+          information provided for the resource.
+        </li>
+
+        <li>
+          <strong>Borrow eligible items:</strong>
+          Where borrowing is supported, log in and use the
+          borrowing option provided on the item details page.
+        </li>
+
+        <li>
+          <strong>Access digital resources:</strong>
+          Use an online access link when an authorized
+          electronic resource is available.
+        </li>
+
+        <li>
+          <strong>Manage your account:</strong>
+          Log in to access your account, borrowing information
+          and other available services.
+        </li>
+
+      </ol>
+
+      <p class="overlay-contact">
+        Need assistance? Contact
+        <strong>library@tuk.ac.ke</strong>.
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- EXISTING APPLICATION SCRIPT -->
+
+  <script src="app.js"></script>
+
+  <script>
+
+    /* SUBJECT ICONS */
+
+    const CAT_EMOJI = {
+      "computer science": "💻",
+      "science fiction": "🚀",
+      "history": "🏛️",
+      "science": "🔬",
+      "literature": "📖",
+      "philosophy": "💭",
+      "psychology": "🧠",
+      "business": "💼",
+      "mathematics": "🔢",
+      "art": "🎨",
+      "music": "🎵",
+      "medicine": "⚕️",
+      "engineering": "⚙️",
+      "education": "🎓",
+      "agriculture": "🌱",
+      "law": "⚖️"
+    };
+
+
+    /* SAFE HTML TEXT */
+
+    function homeEscape(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+
+    /* SEARCH */
+
+    function goSearch(type) {
+
+      const input = document.getElementById("home-search");
+
+      const query = input ? input.value.trim() : "";
+
+      let url = "results.html?q=" + encodeURIComponent(query);
+
+      if (type) {
+        url += "&type=" + encodeURIComponent(type);
+      }
+
+      window.location.href = url;
+
+    }
+
+
+    document.getElementById("home-search-form")
+      .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        goSearch();
+
+      });
+
+
+    /* BOOK COVER */
+
+    function createBookCover(book) {
+
+      const title = homeEscape(book.title || "Untitled resource");
+
+      const cover = book.cover_url
+        ? homeEscape(book.cover_url)
+        : "";
+
+      const fallbackIndex =
+        Math.abs(Number(book.fallback_index) || 1) % 6 + 1;
+
+      if (cover) {
+
+        return `
+          <img
+            src="${cover}"
+            alt="Cover of ${title}"
+            loading="lazy"
+            onerror="this.replaceWith(createFallbackCover('${title.replace(/'/g, "\\'")}', ${fallbackIndex}))"
+          >
+        `;
+
+      }
+
+      return `
+        <div class="fallback-cover grad-${fallbackIndex}">
+          <span>📘</span>
+          <h4>${title}</h4>
+        </div>
+      `;
+
+    }
+
+
+    function createFallbackCover(title, index) {
+
+      const fallback = document.createElement("div");
+
+      fallback.className = "fallback-cover grad-" + index;
+
+      const icon = document.createElement("span");
+      icon.textContent = "📘";
+
+      const heading = document.createElement("h4");
+      heading.textContent = title;
+
+      fallback.append(icon, heading);
+
+      return fallback;
+
+    }
+
+
+    /* BOOK CARD */
+
+    function bookCard(book) {
+
+      const id = encodeURIComponent(book.id);
+
+      const title = homeEscape(book.title || "Untitled resource");
+
+      const author = homeEscape(book.author || "Author not listed");
+
+      const cover = createBookCover(book);
+
+      return `
+
+        <div
+          class="book-card"
+          onclick="window.location.href='detail.html?id=${id}'"
+          tabindex="0"
+          role="link"
+          aria-label="View ${title}"
+          onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();window.location.href='detail.html?id=${id}'}"
+        >
+
+          <div class="book-cover">
+            ${cover}
+          </div>
+
+          <div class="book-title">
+            ${title}
+          </div>
+
+          <div class="book-author">
+            ${author}
+          </div>
+
+        </div>
+
+      `;
+
+    }
+
+
+    /* LOAD HOMEPAGE */
+
+    async function loadHome() {
+
+      const featuredRow = document.getElementById("featured-row");
+
+      const newestRow = document.getElementById("new-row");
+
+      const categoryGrid = document.getElementById("cat-grid");
+
+      try {
+
+        if (typeof currentUser === "function") {
+
+          const user = currentUser();
+
+          if (user) {
+
+            const banner = document.getElementById("welcome-banner");
+
+            const title = document.getElementById("welcome-title");
+
+            banner.style.display = "flex";
+
+            title.textContent =
+              "Welcome back, " + (user.name || "Library Member").split(" ")[0] + "!";
+
+          }
+
+        }
+
+        const data = await apiFetch("/api/browse");
+
+        const featured = Array.isArray(data.featured)
+          ? data.featured
+          : [];
+
+        const newest = Array.isArray(data.newest)
+          ? data.newest
+          : [];
+
+        const subjects = Array.isArray(data.subjects)
+          ? data.subjects
+          : [];
+
+        featuredRow.innerHTML = featured.length
+          ? featured.map(bookCard).join("")
+          : '<p class="section-message">No featured resources are currently available.</p>';
+
+        newestRow.innerHTML = newest.length
+          ? newest.map(bookCard).join("")
+          : '<p class="section-message">No recently added resources are currently available.</p>';
+
+        categoryGrid.innerHTML = subjects.length
+
+          ? subjects.map(subject => {
+
+              const rawName = String(subject.subjects || "")
+                .replace(/_/g, " ")
+                .trim();
+
+              const name = homeEscape(rawName);
+
+              const emoji =
+                CAT_EMOJI[rawName.toLowerCase()] || "📚";
+
+              const count = Number(subject.n) || 0;
+
+              const query = encodeURIComponent(rawName);
+
+              return `
+
+                <div
+                  class="cat-card"
+                  onclick="window.location.href='results.html?q=&subject=${query}'"
+                  tabindex="0"
+                  role="link"
+                  aria-label="Browse ${name} resources"
+                  onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();window.location.href='results.html?q=&subject=${query}'}"
+                >
+
+                  <div class="cat-emoji">
+                    ${emoji}
+                  </div>
+
+                  <div class="cat-name">
+                    ${name}
+                  </div>
+
+                  <div class="cat-count">
+                    ${count} resource${count === 1 ? "" : "s"}
+                  </div>
+
+                </div>
+
+              `;
+
+            }).join("")
+
+          : '<p class="section-message">No subject categories are currently available.</p>';
+
+      } catch (error) {
+
+        console.error("Homepage loading error:", error);
+
+        featuredRow.innerHTML =
+          '<p class="section-message">Unable to load featured resources. Please refresh the page and try again.</p>';
+
+        newestRow.innerHTML =
+          '<p class="section-message">Unable to load recently added resources.</p>';
+
+        categoryGrid.innerHTML =
+          '<p class="section-message">Unable to load subject categories.</p>';
+
+      }
+
+    }
+
+
+    /* PERSONAL READING ACTIVITY */
+
+    async function loadContinue() {
+
+      if (
+        typeof isLoggedIn !== "function" ||
+        !isLoggedIn()
+      ) {
+        return;
+      }
+
+      try {
+
+        const data = await apiFetch("/api/reading");
+
+        const reading = Array.isArray(data.reading)
+          ? data.reading
+          : [];
+
+        if (!reading.length) {
+          return;
+        }
+
+        const strip = document.getElementById("continue-strip");
+
+        strip.innerHTML = reading.slice(0, 8).map(item => {
+
+          const title = homeEscape(item.title || "Untitled resource");
+
+          const page = Math.max(0, Number(item.page) || 0);
+
+          const pct = Math.min(
+            100,
+            page > 0 ? Math.round((page / 300) * 100) : 5
+          );
+
+          const itemId = encodeURIComponent(item.item_id);
+
+          let cover;
+
+          if (item.cover_url) {
+
+            cover = `
+              <img
+                src="${homeEscape(item.cover_url)}"
+                alt="Cover of ${title}"
+                loading="lazy"
+              >
+            `;
+
+          } else {
+
+            const index = (title.length % 6) + 1;
+
+            cover = `
+              <div class="fallback-cover grad-${index}">
+                <span>📘</span>
+              </div>
+            `;
+
+          }
+
+          return `
+
+            <div
+              class="continue-item"
+              onclick="window.location.href='reader.html?id=${itemId}'"
+              tabindex="0"
+              role="link"
+              aria-label="Continue reading ${title}"
+              onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();window.location.href='reader.html?id=${itemId}'}"
+            >
+
+              <div class="mini-cover">
+                ${cover}
+              </div>
+
+              <div class="continue-info">
+
+                <h4>${title}</h4>
+
+                <p>Last page: ${page}</p>
+
+                <div
+                  class="progress-bar"
+                  role="progressbar"
+                  aria-valuenow="${pct}"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-label="Estimated reading progress"
+                >
+                  <div style="width:${pct}%"></div>
+                </div>
+
+              </div>
+
+            </div>
+
+          `;
+
+        }).join("");
+
+        document.getElementById("continue-section")
+          .style.display = "block";
+
+      } catch (error) {
+
+        console.error("Reading activity error:", error);
+
+      }
+
+    }
+
+
+    /* HELP DIALOG */
+
+    function openHelp() {
+
+      const overlay = document.getElementById("help-overlay");
+
+      overlay.classList.remove("hidden");
+
+      overlay.setAttribute("aria-hidden", "false");
+
+      document.querySelector(".overlay-close").focus();
+
+    }
+
+
+    function closeHelp() {
+
+      const overlay = document.getElementById("help-overlay");
+
+      overlay.classList.add("hidden");
+
+      overlay.setAttribute("aria-hidden", "true");
+
+      document.getElementById("help-button").focus();
+
+    }
+
+
+    document.getElementById("help-overlay")
+      .addEventListener("click", function(event) {
+
+        if (event.target === this) {
+          closeHelp();
+        }
+
+      });
+
+
+    document.addEventListener("keydown", function(event) {
+
+      const overlay = document.getElementById("help-overlay");
+
+      if (event.key === "Escape" && !overlay.classList.contains("hidden")) {
+        closeHelp();
+      }
+
+    });
+
+
+    /* START HOMEPAGE */
+
+    loadHome();
+
+    loadContinue();
+
+  </script>
+
+</body>
+</html>

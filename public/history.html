@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reading History — TUK Library</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo" onclick="window.location.href='index.html'">
+      <span class="logo-mark">TUK</span><span class="logo-text">Library</span>
+    </div>
+    <nav class="topnav" id="topnav"></nav>
+  </header>
+
+  <div class="page-wrap">
+    <div class="breadcrumb"><a href="account.html">Dashboard</a> › History</div>
+    <h1 class="page-title">Reading History</h1>
+    <p class="page-sub">Every book you've viewed, borrowed, or returned.</p>
+
+    <div id="history-container">Loading…</div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if (!requireLoginOrRedirect()) throw new Error("redirecting");
+
+    async function load() {
+      const c = document.getElementById("history-container");
+      try {
+        const { history } = await apiFetch("/api/history");
+        if (!history.length) {
+          c.innerHTML = `<div class="empty-state"><h2>No history yet</h2>
+            <p>Start exploring the catalogue.</p>
+            <button class="btn-primary" onclick="window.location.href='index.html'">Browse books</button></div>`;
+          return;
+        }
+
+        c.innerHTML = `<table class="data-table">
+          <thead><tr><th>Action</th><th>Book</th><th>Date & Time</th></tr></thead>
+          <tbody>
+            ${history.map(h => {
+              const icon = h.action === 'borrow' ? '📖 Borrowed' : h.action === 'return' ? '✅ Returned' : '👀 Viewed';
+              const badgeClass = h.action === 'borrow' ? 'peer' : h.action === 'return' ? 'available' : '';
+              return `
+                <tr>
+                  <td><span class="badge ${badgeClass}">${icon}</span></td>
+                  <td><a href="detail.html?id=${h.item_id}" style="font-weight:600">${escapeHtml(h.title)}</a><br>
+                      <small style="color:var(--ink-soft)">${escapeHtml(h.author)}</small></td>
+                  <td>${new Date(h.created_at).toLocaleString()}</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+      } catch (e) {
+        c.innerHTML = `<p>${escapeHtml(e.message)}</p>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

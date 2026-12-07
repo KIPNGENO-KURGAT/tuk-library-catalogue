@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — TUK Library</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+  <header class="topbar">
+    <div class="logo" onclick="window.location.href='index.html'">
+      <span class="logo-mark">TUK</span><span class="logo-text">Library Search</span></div>
+    <nav class="topnav" id="topnav"></nav>
+  </header>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>Create an account</h1>
+      <p class="sub">Register to borrow books and manage your loans.</p>
+      <div id="error" class="form-error"></div>
+      <div class="form-group"><label>Full name</label><input id="name" type="text"></div>
+      <div class="form-group"><label>Email</label><input id="email" type="email"></div>
+      <div class="form-group"><label>Password (min 6 characters)</label>
+        <input id="password" type="password" onkeydown="if(event.key==='Enter') doRegister()"></div>
+      <button class="btn-primary" style="width:100%" onclick="doRegister()">Register</button>
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    redirectIfLoggedIn();
+    async function doRegister() {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const err = document.getElementById("error");
+      err.textContent = "";
+      try {
+        const data = await apiFetch("/api/auth/register", {
+          method: "POST", body: JSON.stringify({ name, email, password })
+        });
+        setSession(data.token, data.user);
+        window.location.href = "account.html";
+      } catch (e) { err.textContent = e.message; }
+    }
+  </script>
+</body></html>
