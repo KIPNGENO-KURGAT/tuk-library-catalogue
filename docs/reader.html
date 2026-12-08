@@ -1,0 +1,1832 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#174b73">
+
+  <title>Reading — TUK Library Catalogue</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    /* =====================================================
+       READER PAGE — ADDITIONAL STYLES
+       ===================================================== */
+
+    .reader-body {
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .reader-layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+
+    .reader-sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      z-index: 5;
+    }
+
+    .reader-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .reader-brand-mark {
+      background: var(--brand);
+      color: white;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .reader-cover {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .reader-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reader-controls {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .reader-controls h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--ink-soft);
+      margin-bottom: 13px;
+    }
+
+    .reader-controls p {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 8px;
+    }
+
+    /* FONT CONTROLS */
+
+    .font-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .font-btn {
+      min-height: 40px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .font-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .font-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .font-size-display {
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+    }
+
+    /* READING SPACING */
+
+    .spacing-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .spacing-btn {
+      padding: 9px 4px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .spacing-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: white;
+    }
+
+    /* READER THEMES */
+
+    .theme-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .theme-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    .theme-btn {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .theme-btn.active {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .theme-light {
+      background: #ffffff;
+    }
+
+    .theme-sepia {
+      background: #f4ecd8;
+    }
+
+    .theme-dark {
+      background: #1a1a1a;
+    }
+
+    /* SIDEBAR ACTIONS */
+
+    .reader-sidebar .btn-ghost {
+      width: 100%;
+      margin-bottom: 9px;
+      justify-content: flex-start;
+      text-align: left;
+      font-size: 13px;
+      padding: 11px 12px;
+    }
+
+    /* MAIN READING AREA */
+
+    .reader-main {
+      width: 100%;
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 42px 7% 90px;
+      min-width: 0;
+    }
+
+    .reader-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 38px;
+      box-shadow: var(--shadow);
+    }
+
+    .reader-title {
+      min-width: 0;
+    }
+
+    .reader-title h1 {
+      font-size: 22px;
+      line-height: 1.35;
+      margin-bottom: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .reader-title p {
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .reader-header .btn-primary {
+      white-space: nowrap;
+      padding: 11px 17px;
+      font-size: 13px;
+    }
+
+    .reader-status {
+      padding: 10px 15px;
+      background: rgba(30, 142, 90, .09);
+      border: 1px solid rgba(30, 142, 90, .2);
+      color: var(--green);
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 25px;
+    }
+
+    /* READING CONTENT */
+
+    .reader-text {
+      font-family: "Merriweather", Georgia, serif;
+      font-size: 20px;
+      line-height: 1.8;
+      color: var(--ink);
+      max-width: 760px;
+      margin: 0 auto;
+      min-height: 350px;
+      overflow-wrap: anywhere;
+      transition: opacity .2s ease;
+    }
+
+    .reader-text p {
+      margin-bottom: 26px;
+    }
+
+    .reader-text h2,
+    .reader-text h3 {
+      margin: 40px 0 22px;
+      line-height: 1.4;
+    }
+
+    .reader-text a {
+      color: var(--brand);
+      word-break: break-word;
+    }
+
+    .reader-text.reader-spacing-compact {
+      line-height: 1.5;
+    }
+
+    .reader-text.reader-spacing-normal {
+      line-height: 1.8;
+    }
+
+    .reader-text.reader-spacing-relaxed {
+      line-height: 2.1;
+    }
+
+    .reader-text.reader-spacing-compact p {
+      margin-bottom: 18px;
+    }
+
+    .reader-text.reader-spacing-normal p {
+      margin-bottom: 26px;
+    }
+
+    .reader-text.reader-spacing-relaxed p {
+      margin-bottom: 34px;
+    }
+
+    /* PROVIDER PANEL */
+
+    .provider-panel {
+      padding: 38px 28px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-align: center;
+      box-shadow: var(--shadow);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .provider-panel h2 {
+      margin-bottom: 14px;
+      font-size: 23px;
+    }
+
+    .provider-panel p {
+      line-height: 1.7;
+      margin-bottom: 18px;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .provider-link {
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      margin-top: 8px;
+    }
+
+    .reader-embed {
+      width: 100%;
+      height: 75vh;
+      min-height: 500px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+    }
+
+    .provider-note {
+      font-size: 13px;
+      margin-top: 16px;
+      color: var(--ink-soft);
+    }
+
+    /* PAGINATION */
+
+    .reader-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 50px auto 0;
+      padding-top: 25px;
+      border-top: 1px solid var(--border);
+      max-width: 760px;
+    }
+
+    .reader-footer[hidden] {
+      display: none !important;
+    }
+
+    .reader-footer button {
+      font-size: 13px;
+      padding: 12px 18px;
+    }
+
+    .reader-footer button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .page-indicator {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    /* LOADING AND ERROR STATES */
+
+    .reader-message {
+      text-align: center;
+      padding: 45px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .reader-message h2 {
+      margin-bottom: 12px;
+    }
+
+    .reader-message p {
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+    }
+
+    /* SKIP LINK */
+
+    .skip-reader {
+      position: absolute;
+      left: -9999px;
+      top: 10px;
+      background: var(--brand);
+      color: white;
+      padding: 12px;
+      z-index: 200;
+      border-radius: 6px;
+    }
+
+    .skip-reader:focus {
+      left: 10px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+
+      .reader-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .reader-sidebar {
+        position: static;
+        height: auto;
+        overflow: visible;
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        align-items: start;
+        gap: 18px;
+        padding: 18px;
+      }
+
+      .reader-brand {
+        grid-column: 1 / -1;
+      }
+
+      .reader-cover {
+        width: 120px;
+      }
+
+      .reader-controls {
+        padding-top: 10px;
+      }
+
+      .reader-sidebar .reader-controls:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .reader-main {
+        padding: 28px 5% 70px;
+      }
+
+    }
+
+    @media (max-width: 600px) {
+
+      .reader-sidebar {
+        grid-template-columns: 90px 1fr;
+        padding: 14px;
+      }
+
+      .reader-cover {
+        width: 90px;
+      }
+
+      .reader-main {
+        padding: 22px 16px 60px;
+      }
+
+      .reader-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 16px;
+        margin-bottom: 25px;
+      }
+
+      .reader-title h1 {
+        font-size: 20px;
+      }
+
+      .reader-header .btn-primary {
+        width: 100%;
+      }
+
+      .reader-text {
+        font-size: 18px;
+      }
+
+      .reader-footer {
+        flex-wrap: wrap;
+      }
+
+      .reader-footer button {
+        flex: 1;
+      }
+
+      .page-indicator {
+        width: 100%;
+        order: -1;
+      }
+
+      .reader-embed {
+        min-height: 400px;
+      }
+
+    }
+
+    /* ACCESSIBILITY */
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    body.reader-sepia {
+      --paper: #f4ecd8;
+      --ink: #5b4636;
+      --ink-soft: #8b7355;
+      --border: #e2d5b8;
+      --card: #fdf6e3;
+      --input-bg: #fdf6e3;
+    }
+
+    body.reader-dark {
+      --paper: #1a1a1a;
+      --ink: #cccccc;
+      --ink-soft: #aaaaaa;
+      --border: #3b3b3b;
+      --card: #262626;
+      --input-bg: #202020;
+      --brand: #78b5ff;
+    }
+
+    body.reader-light {
+      --paper: #f7f8fa;
+      --ink: #1a2233;
+      --ink-soft: #5a6577;
+      --border: #e2e6ee;
+      --card: #ffffff;
+      --input-bg: #ffffff;
+      --brand: #0b4f9e;
+    }
+
+  </style>
+
+</head>
+
+<body class="reader-body">
+
+  <a href="#reader-main" class="skip-reader">
+    Skip to reading content
+  </a>
+
+  <div class="reader-layout" id="main-content">
+
+    <!-- =================================================
+         SIDEBAR
+         ================================================= -->
+
+    <aside class="reader-sidebar" aria-label="Reading controls">
+
+      <div class="reader-brand">
+        <span class="reader-brand-mark">OPAC</span>
+        <span>TUK Library Catalogue</span>
+      </div>
+
+      <!-- BOOK COVER -->
+
+      <div
+        class="reader-cover"
+        id="sidebar-cover"
+        aria-label="Book cover"
+      >
+        <div class="skeleton" style="height:100%"></div>
+      </div>
+
+      <!-- FONT SETTINGS -->
+
+      <section class="reader-controls">
+
+        <h3>Text Size</h3>
+
+        <div class="font-controls">
+
+          <button
+            type="button"
+            class="font-btn"
+            id="reader-font-decrease"
+            onclick="readerDecreaseFont()"
+            aria-label="Decrease reading text size"
+            title="Decrease text size"
+          >
+            A−
+          </button>
+
+          <button
+            type="button"
+            class="font-btn"
+            onclick="readerResetFont()"
+            aria-label="Reset reading text size"
+            title="Reset text size"
+          >
+            Reset
+          </button>
+
+          <button
+            type="button"
+            class="font-btn"
+            id="reader-font-increase"
+            onclick="readerIncreaseFont()"
+            aria-label="Increase reading text size"
+            title="Increase text size"
+          >
+            A+
+          </button>
+
+        </div>
+
+        <div
+          class="font-size-display"
+          id="reader-font-size-value"
+          aria-live="polite"
+        >
+          100%
+        </div>
+
+        <p>Adjust the text size to make reading more comfortable.</p>
+
+      </section>
+
+      <!-- LINE SPACING -->
+
+      <section class="reader-controls">
+
+        <h3>Line Spacing</h3>
+
+        <div class="spacing-controls">
+
+          <button
+            type="button"
+            class="spacing-btn"
+            data-spacing="compact"
+            onclick="setLineSpacing('compact')"
+          >
+            Compact
+          </button>
+
+          <button
+            type="button"
+            class="spacing-btn active"
+            data-spacing="normal"
+            onclick="setLineSpacing('normal')"
+          >
+            Normal
+          </button>
+
+          <button
+            type="button"
+            class="spacing-btn"
+            data-spacing="relaxed"
+            onclick="setLineSpacing('relaxed')"
+          >
+            Relaxed
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- READING THEME -->
+
+      <section class="reader-controls">
+
+        <h3>Reading Theme</h3>
+
+        <div class="theme-controls">
+
+          <button
+            type="button"
+            class="theme-option"
+            onclick="setTheme('light')"
+            aria-label="Use light reading theme"
+            aria-pressed="true"
+          >
+            <span class="theme-btn theme-light active"></span>
+            Light
+          </button>
+
+          <button
+            type="button"
+            class="theme-option"
+            onclick="setTheme('sepia')"
+            aria-label="Use sepia reading theme"
+            aria-pressed="false"
+          >
+            <span class="theme-btn theme-sepia"></span>
+            Sepia
+          </button>
+
+          <button
+            type="button"
+            class="theme-option"
+            onclick="setTheme('dark')"
+            aria-label="Use dark reading theme"
+            aria-pressed="false"
+          >
+            <span class="theme-btn theme-dark"></span>
+            Dark
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- NAVIGATION -->
+
+      <section class="reader-controls">
+
+        <h3>Navigation</h3>
+
+        <button
+          type="button"
+          class="btn-ghost"
+          onclick="goToBookDetails()"
+        >
+          ← Back to Book Details
+        </button>
+
+        <button
+          type="button"
+          class="btn-ghost"
+          id="bookmark-button"
+          onclick="saveBookmark()"
+          disabled
+          title="Available only for TUK Library's own paginated reading content"
+        >
+          🔖 Bookmark This Page
+        </button>
+
+        <button
+          type="button"
+          class="btn-ghost"
+          onclick="window.location.href='index.html'"
+        >
+          🏠 Catalogue Home
+        </button>
+
+      </section>
+
+    </aside>
+
+
+    <!-- =================================================
+         MAIN READING AREA
+         ================================================= -->
+
+    <main class="reader-main" id="reader-main">
+
+      <header class="reader-header">
+
+        <div class="reader-title">
+
+          <h1 id="r-title">Loading book...</h1>
+
+          <p id="r-author"></p>
+
+        </div>
+
+        <button
+          type="button"
+          class="btn-primary"
+          onclick="window.location.href='account.html'"
+        >
+          My Dashboard
+        </button>
+
+      </header>
+
+
+      <div
+        class="reader-status"
+        id="reader-status"
+        role="status"
+        aria-live="polite"
+      >
+        Checking digital reading availability...
+      </div>
+
+
+      <!-- READING CONTENT -->
+
+      <article
+        class="reader-text reader-spacing-normal"
+        id="reader-text"
+        aria-label="Book reading content"
+        tabindex="0"
+      >
+
+        <div
+          class="skeleton"
+          style="height:20px;margin-bottom:15px"
+        ></div>
+
+        <div
+          class="skeleton"
+          style="height:20px;margin-bottom:15px"
+        ></div>
+
+        <div
+          class="skeleton"
+          style="height:20px;width:80%;margin-bottom:15px"
+        ></div>
+
+      </article>
+
+
+      <!-- PAGE NAVIGATION -->
+
+      <nav
+        class="reader-footer"
+        id="reader-footer"
+        aria-label="Reading page navigation"
+        hidden
+      >
+
+        <button
+          type="button"
+          class="btn-primary"
+          id="btn-prev"
+          onclick="changePage(-1)"
+        >
+          ← Previous Page
+        </button>
+
+        <span
+          class="page-indicator"
+          id="page-indicator"
+          aria-live="polite"
+        >
+          Page 1
+        </span>
+
+        <button
+          type="button"
+          class="btn-primary"
+          id="btn-next"
+          onclick="changePage(1)"
+        >
+          Next Page →
+        </button>
+
+      </nav>
+
+    </main>
+
+  </div>
+
+
+  <!-- ===================================================
+       SHARED APPLICATION HELPERS
+       =================================================== -->
+
+  <script src="app.js"></script>
+
+
+  <!-- ===================================================
+       READER APPLICATION
+       =================================================== -->
+
+  <script>
+
+    /* =================================================
+       1. GLOBAL VARIABLES
+       ================================================= */
+
+    const bookId = getParam("id");
+
+    let pages = [];
+    let currentPage = 1;
+    let readingMode = "unavailable";
+
+    let theme =
+      localStorage.getItem("reader-theme") || "light";
+
+    let lineSpacing =
+      localStorage.getItem("reader-spacing") || "normal";
+
+
+    /* =================================================
+       2. NAVIGATION HELPERS
+       ================================================= */
+
+    function goToBookDetails() {
+
+      if (!bookId) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      window.location.href =
+        "detail.html?id=" + encodeURIComponent(bookId);
+    }
+
+
+    /* =================================================
+       3. FONT SIZE CONTROLS
+       ================================================= */
+
+    function updateReaderFontLabel() {
+
+      if (typeof getFontScale !== "function") return;
+
+      const scale = getFontScale();
+
+      const percentage = Math.round(scale * 100);
+
+      const display =
+        document.getElementById("reader-font-size-value");
+
+      if (display) {
+        display.textContent = percentage + "%";
+      }
+
+      const decrease =
+        document.getElementById("reader-font-decrease");
+
+      const increase =
+        document.getElementById("reader-font-increase");
+
+      if (decrease) {
+        decrease.disabled = scale <= 0.85;
+      }
+
+      if (increase) {
+        increase.disabled = scale >= 1.4;
+      }
+
+    }
+
+
+    function readerIncreaseFont() {
+
+      increaseFontSize();
+
+      updateReaderFontLabel();
+
+    }
+
+
+    function readerDecreaseFont() {
+
+      decreaseFontSize();
+
+      updateReaderFontLabel();
+
+    }
+
+
+    function readerResetFont() {
+
+      resetFontSize();
+
+      updateReaderFontLabel();
+
+    }
+
+
+    /* =================================================
+       4. READING THEMES
+       ================================================= */
+
+    function setTheme(selectedTheme) {
+
+      const allowedThemes = [
+        "light",
+        "sepia",
+        "dark"
+      ];
+
+      if (!allowedThemes.includes(selectedTheme)) {
+        selectedTheme = "light";
+      }
+
+      document.body.classList.remove(
+        "reader-light",
+        "reader-sepia",
+        "reader-dark"
+      );
+
+      document.body.classList.add(
+        "reader-" + selectedTheme
+      );
+
+      document.querySelectorAll(".theme-option").forEach(button => {
+
+        const isSelected =
+          button.getAttribute("onclick") ===
+          `setTheme('${selectedTheme}')`;
+
+        button.setAttribute(
+          "aria-pressed",
+          String(isSelected)
+        );
+
+        const circle = button.querySelector(".theme-btn");
+
+        if (circle) {
+          circle.classList.toggle("active", isSelected);
+        }
+
+      });
+
+      localStorage.setItem("reader-theme", selectedTheme);
+
+      theme = selectedTheme;
+
+    }
+
+
+    /* =================================================
+       5. LINE SPACING
+       ================================================= */
+
+    function setLineSpacing(spacing) {
+
+      const allowed = [
+        "compact",
+        "normal",
+        "relaxed"
+      ];
+
+      if (!allowed.includes(spacing)) {
+        spacing = "normal";
+      }
+
+      const reader =
+        document.getElementById("reader-text");
+
+      reader.classList.remove(
+        "reader-spacing-compact",
+        "reader-spacing-normal",
+        "reader-spacing-relaxed"
+      );
+
+      reader.classList.add(
+        "reader-spacing-" + spacing
+      );
+
+      document.querySelectorAll(".spacing-btn").forEach(button => {
+
+        button.classList.toggle(
+          "active",
+          button.dataset.spacing === spacing
+        );
+
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.spacing === spacing)
+        );
+
+      });
+
+      localStorage.setItem("reader-spacing", spacing);
+
+      lineSpacing = spacing;
+
+    }
+
+
+    /* =================================================
+       6. PAGINATION FOR LOCAL READING CONTENT
+       ================================================= */
+
+    function paginateText(text) {
+
+      const paragraphs = String(text || "")
+        .split(/\n+/)
+        .filter(paragraph => paragraph.trim().length > 0);
+
+      const paragraphsPerPage = 6;
+
+      pages = [];
+
+      for (
+        let i = 0;
+        i < paragraphs.length;
+        i += paragraphsPerPage
+      ) {
+
+        pages.push(
+          paragraphs.slice(i, i + paragraphsPerPage)
+        );
+
+      }
+
+      if (pages.length === 0) {
+        pages = [
+          ["No reading content is available."]
+        ];
+      }
+
+      currentPage = 1;
+
+    }
+
+
+    function renderPage() {
+
+      const container =
+        document.getElementById("reader-text");
+
+      const pageParagraphs =
+        pages[currentPage - 1] || [];
+
+      container.innerHTML = pageParagraphs
+        .map(paragraph => {
+          return `<p>${escapeHtml(paragraph)}</p>`;
+        })
+        .join("");
+
+      document.getElementById("page-indicator").textContent =
+        `Page ${currentPage} of ${pages.length}`;
+
+      document.getElementById("btn-prev").disabled =
+        currentPage === 1;
+
+      document.getElementById("btn-next").disabled =
+        currentPage === pages.length;
+
+
+      // Save progress only for TUK's own paginated content.
+
+      if (isLoggedIn()) {
+
+        apiFetch(`/api/progress/${encodeURIComponent(bookId)}`, {
+
+          method: "POST",
+
+          body: JSON.stringify({
+            page: currentPage
+          })
+
+        }).catch(error => {
+          console.warn("Reading progress could not be saved.");
+        });
+
+      }
+
+    }
+
+
+    function changePage(delta) {
+
+      if (readingMode !== "local") {
+        return;
+      }
+
+      const newPage = currentPage + delta;
+
+      if (
+        newPage >= 1 &&
+        newPage <= pages.length
+      ) {
+
+        currentPage = newPage;
+
+        renderPage();
+
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth"
+        });
+
+      }
+
+    }
+
+
+    /* =================================================
+       7. BOOKMARKS
+       ================================================= */
+
+    async function saveBookmark() {
+
+      if (readingMode !== "local") {
+
+        showToast(
+          "Bookmarks are not available for external provider reading.",
+          true
+        );
+
+        return;
+
+      }
+
+      if (!isLoggedIn()) {
+
+        window.location.href = "login.html";
+
+        return;
+
+      }
+
+      try {
+
+        await apiFetch(
+          `/api/bookmarks/${encodeURIComponent(bookId)}`,
+          {
+
+            method: "POST",
+
+            body: JSON.stringify({
+              page: currentPage,
+              note: "Saved from reader"
+            })
+
+          }
+        );
+
+        showToast("Bookmark saved successfully!");
+
+      } catch (error) {
+
+        showToast(error.message, true);
+
+      }
+
+    }
+
+
+    /* =================================================
+       8. BOOK COVER
+       ================================================= */
+
+    function displayCover(item) {
+
+      const container =
+        document.getElementById("sidebar-cover");
+
+      container.innerHTML = "";
+
+      if (item.cover_url) {
+
+        const image = document.createElement("img");
+
+        image.src = item.cover_url;
+
+        image.alt =
+          item.title
+            ? "Cover of " + item.title
+            : "Book cover";
+
+        image.onerror = () => {
+
+          image.remove();
+
+          displayFallbackCover(item, container);
+
+        };
+
+        container.appendChild(image);
+
+      } else {
+
+        displayFallbackCover(item, container);
+
+      }
+
+    }
+
+
+    function displayFallbackCover(item, container) {
+
+      container.innerHTML = "";
+
+      const fallback = document.createElement("div");
+
+      const title = document.createElement("h4");
+
+      const icon = document.createElement("span");
+
+      fallback.className =
+        `fallback-cover grad-${((item.title || "").length % 6) + 1}`;
+
+      icon.textContent = "📘";
+
+      title.textContent =
+        item.title || "Untitled Book";
+
+      fallback.appendChild(icon);
+
+      fallback.appendChild(title);
+
+      container.appendChild(fallback);
+
+    }
+
+
+    /* =================================================
+       9. READER STATUS
+       ================================================= */
+
+    function setReaderStatus(message, isError = false) {
+
+      const status =
+        document.getElementById("reader-status");
+
+      status.textContent = message;
+
+      status.style.background = isError
+        ? "rgba(192, 57, 43, .09)"
+        : "";
+
+      status.style.color = isError
+        ? "var(--red)"
+        : "";
+
+    }
+
+
+    /* =================================================
+       10. PROVIDER URL VALIDATION
+       ================================================= */
+
+    function getSafeProviderUrl(value) {
+
+      if (!value || typeof value !== "string") {
+        return null;
+      }
+
+      try {
+
+        const url = new URL(value);
+
+        if (
+          url.protocol !== "https:" &&
+          url.protocol !== "http:"
+        ) {
+          return null;
+        }
+
+        return url.href;
+
+      } catch (error) {
+
+        return null;
+
+      }
+
+    }
+
+
+    /* =================================================
+       11. UNAVAILABLE DIGITAL COPY
+       ================================================= */
+
+    function showUnavailable(data = {}) {
+
+      readingMode = "unavailable";
+
+      document.getElementById("reader-footer").hidden = true;
+
+      document.getElementById("bookmark-button").disabled = true;
+
+      setReaderStatus("Digital reading is unavailable for this item.");
+
+      const container =
+        document.getElementById("reader-text");
+
+      container.innerHTML = "";
+
+      const panel = document.createElement("div");
+
+      panel.className = "provider-panel";
+
+      const heading = document.createElement("h2");
+
+      heading.textContent = "Digital Copy Unavailable";
+
+      const message = document.createElement("p");
+
+      message.textContent =
+        data.message ||
+        "A verified digital copy is not currently available for this item.";
+
+      const explanation = document.createElement("p");
+
+      explanation.textContent =
+        "You can still explore the book details and check whether a physical copy is available for borrowing.";
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+
+      button.className = "btn-primary";
+
+      button.textContent = "Back to Book Details";
+
+      button.addEventListener("click", goToBookDetails);
+
+      panel.appendChild(heading);
+
+      panel.appendChild(message);
+
+      panel.appendChild(explanation);
+
+      panel.appendChild(button);
+
+      container.appendChild(panel);
+
+    }
+
+
+    /* =================================================
+       12. EXTERNAL PROVIDER
+       ================================================= */
+
+    function showExternalProvider(data) {
+
+      const safeUrl = getSafeProviderUrl(data.url);
+
+      if (!safeUrl) {
+
+        showUnavailable({
+          message: "The digital provider link is missing or invalid. Please contact the library administrator."
+        });
+
+        return;
+
+      }
+
+      readingMode = "external";
+
+      document.getElementById("reader-footer").hidden = true;
+
+      document.getElementById("bookmark-button").disabled = true;
+
+      setReaderStatus("This item is accessed through an external digital provider.");
+
+      const container =
+        document.getElementById("reader-text");
+
+      container.innerHTML = "";
+
+      const panel = document.createElement("div");
+
+      panel.className = "provider-panel";
+
+      const heading = document.createElement("h2");
+
+      heading.textContent =
+        "Read Through Our Digital Provider";
+
+      const description = document.createElement("p");
+
+      description.textContent =
+        data.notes ||
+        "This book is available through an external digital provider. Use the link below to continue reading.";
+
+      const provider = document.createElement("p");
+
+      provider.textContent = data.provider
+        ? "Provider: " + data.provider
+        : "External reading provider";
+
+      const link = document.createElement("a");
+
+      link.className = "btn-primary provider-link";
+
+      link.textContent = "Open Reading Provider";
+
+      link.href = safeUrl;
+
+      link.target = "_blank";
+
+      link.rel = "noopener noreferrer";
+
+      panel.appendChild(heading);
+
+      panel.appendChild(description);
+
+      panel.appendChild(provider);
+
+      panel.appendChild(link);
+
+      container.appendChild(panel);
+
+    }
+
+
+    /* =================================================
+       13. EMBEDDED PROVIDER
+       ================================================= */
+
+    function showEmbeddedProvider(data) {
+
+      const safeUrl = getSafeProviderUrl(data.url);
+
+      if (!safeUrl) {
+
+        showUnavailable({
+          message: "The embedded digital reading link is missing or invalid."
+        });
+
+        return;
+
+      }
+
+      readingMode = "embedded";
+
+      document.getElementById("reader-footer").hidden = true;
+
+      document.getElementById("bookmark-button").disabled = true;
+
+      setReaderStatus("Online reading is provided through an external service.");
+
+      const container =
+        document.getElementById("reader-text");
+
+      container.innerHTML = "";
+
+      const heading = document.createElement("h2");
+
+      heading.textContent = "Online Reading";
+
+      const description = document.createElement("p");
+
+      description.textContent =
+        data.notes ||
+        "This reading page is provided by an external digital service.";
+
+      const iframe = document.createElement("iframe");
+
+      iframe.className = "reader-embed";
+
+      iframe.src = safeUrl;
+
+      iframe.title = "External digital book reader";
+
+      iframe.referrerPolicy = "no-referrer";
+
+      iframe.loading = "lazy";
+
+      const fallback = document.createElement("p");
+
+      fallback.className = "provider-note";
+
+      fallback.textContent =
+        "If the provider does not allow its page to appear here, use the link below to open it separately.";
+
+      const link = document.createElement("a");
+
+      link.href = safeUrl;
+
+      link.target = "_blank";
+
+      link.rel = "noopener noreferrer";
+
+      link.textContent = "Open provider in a new tab";
+
+      link.className = "provider-link";
+
+      container.appendChild(heading);
+
+      container.appendChild(description);
+
+      container.appendChild(iframe);
+
+      container.appendChild(fallback);
+
+      container.appendChild(link);
+
+    }
+
+
+    /* =================================================
+       14. LOCAL READING CONTENT
+       ================================================= */
+
+    function showLocalReading(data) {
+
+      if (typeof data.content !== "string" || !data.content.trim()) {
+
+        showUnavailable({
+          message: "No local reading content has been supplied for this item."
+        });
+
+        return;
+
+      }
+
+      readingMode = "local";
+
+      paginateText(data.content);
+
+      document.getElementById("reader-footer").hidden = false;
+
+      document.getElementById("bookmark-button").disabled = false;
+
+      setReaderStatus("Reading content is available in the TUK Library reader.");
+
+      renderPage();
+
+    }
+
+
+    /* =================================================
+       15. LOAD READER
+       ================================================= */
+
+    async function loadReader() {
+
+      if (!bookId) {
+
+        document.getElementById("reader-title");
+
+        document.getElementById("r-title").textContent =
+          "No Book Selected";
+
+        document.getElementById("reader-footer").hidden = true;
+
+        setReaderStatus("Please select a book from the catalogue.", true);
+
+        showUnavailable({
+          message: "No book was selected. Return to the catalogue and choose a book."
+        });
+
+        return;
+
+      }
+
+      try {
+
+        /* STEP 1: LOAD BOOK DETAILS */
+
+        const response = await apiFetch(
+          `/api/items/${encodeURIComponent(bookId)}`
+        );
+
+        const item = response.item;
+
+        if (!item) {
+          throw new Error("Book details could not be found.");
+        }
+
+        document.getElementById("r-title").textContent =
+          item.title || "Untitled Book";
+
+        document.getElementById("r-author").textContent =
+          item.author || "Unknown Author";
+
+        document.title =
+          `${item.title || "Reading"} — TUK Library Catalogue`;
+
+        displayCover(item);
+
+
+        /* STEP 2: CHECK DIGITAL ACCESS */
+
+        const data = await apiFetch(
+          `/api/read/${encodeURIComponent(bookId)}`
+        );
+
+
+        /* STEP 3: CHECK AVAILABILITY */
+
+        if (!data.available) {
+
+          showUnavailable(data);
+
+          return;
+
+        }
+
+
+        /* STEP 4: SELECT READING MODE */
+
+        if (
+          data.mode === "external" ||
+          data.mode === "lendable"
+        ) {
+
+          showExternalProvider(data);
+
+          return;
+
+        }
+
+
+        if (data.mode === "embedded") {
+
+          showEmbeddedProvider(data);
+
+          return;
+
+        }
+
+
+        if (data.mode === "local") {
+
+          showLocalReading(data);
+
+          return;
+
+        }
+
+
+        /* Unsupported configuration */
+
+        showUnavailable({
+
+          message:
+            "This item has an unsupported digital reading configuration. Please contact the library administrator."
+
+        });
+
+
+      } catch (error) {
+
+        console.error("Reader loading error:", error);
+
+        document.getElementById("reader-footer").hidden = true;
+
+        document.getElementById("bookmark-button").disabled = true;
+
+        setReaderStatus("The book could not be loaded.", true);
+
+        const container =
+          document.getElementById("reader-text");
+
+        container.innerHTML = "";
+
+        const panel = document.createElement("div");
+
+        panel.className = "reader-message";
+
+        const heading = document.createElement("h2");
+
+        heading.textContent = "Unable to Load Book";
+
+        const message = document.createElement("p");
+
+        message.textContent = error.message ||
+          "An unexpected error occurred.";
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "btn-primary";
+
+        button.textContent = "Go Back to Book Details";
+
+        button.addEventListener("click", goToBookDetails);
+
+        panel.appendChild(heading);
+
+        panel.appendChild(message);
+
+        panel.appendChild(button);
+
+        container.appendChild(panel);
+
+      }
+
+    }
+
+
+    /* =================================================
+       16. INITIALIZE READER
+       ================================================= */
+
+    setTheme(theme);
+
+    setLineSpacing(lineSpacing);
+
+    updateReaderFontLabel();
+
+    loadReader();
+
+  </script>
+
+</body>
+
+</html>

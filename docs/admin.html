@@ -1,0 +1,1264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Admin — TUK Library</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .admin-section {
+      margin-bottom: 35px;
+    }
+
+    .admin-section h2 {
+      margin-bottom: 8px;
+    }
+
+    .admin-help {
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .admin-divider {
+      border: 0;
+      border-top: 1px solid rgba(128, 128, 128, 0.25);
+      margin: 24px 0;
+    }
+
+    .digital-fields {
+      padding: 18px;
+      margin-top: 18px;
+      border-radius: 10px;
+      background: rgba(128, 128, 128, 0.07);
+    }
+
+    .digital-fields h3 {
+      margin-bottom: 8px;
+    }
+
+    .digital-status-label {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    .digital-status-label.available {
+      color: #16834d;
+    }
+
+    .digital-status-label.unavailable {
+      color: #a66b12;
+    }
+
+    .admin-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .admin-table-wrap table {
+      min-width: 850px;
+    }
+
+    .admin-table-wrap td {
+      vertical-align: middle;
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .admin-actions button {
+      white-space: nowrap;
+    }
+
+    .form-error {
+      color: #d33;
+      margin-bottom: 12px;
+    }
+
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+    }
+
+    .form-group textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    /* CATALOGUE SEARCH AND FILTERS */
+
+    .catalogue-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 12px;
+    }
+
+    .catalogue-tools input,
+    .catalogue-tools select {
+      min-height: 45px;
+      padding: 11px 13px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      background: var(--surface, white);
+      color: var(--ink, inherit);
+      font: inherit;
+      box-sizing: border-box;
+    }
+
+    .catalogue-tools input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .catalogue-tools select {
+      min-width: 200px;
+      max-width: 100%;
+    }
+
+    .catalogue-tools input:focus,
+    .catalogue-tools select:focus {
+      outline: 2px solid var(--accent, #2675d8);
+      outline-offset: 2px;
+    }
+
+    .catalogue-count {
+      color: var(--ink-soft);
+      font-size: 13px;
+      margin: 12px 0;
+    }
+
+    .catalogue-empty {
+      padding: 25px;
+      text-align: center;
+      border-radius: 10px;
+      background: rgba(128, 128, 128, 0.07);
+    }
+
+    .catalogue-clear {
+      min-height: 42px;
+      padding: 9px 15px;
+      white-space: nowrap;
+    }
+
+    /* READ ONLINE BUTTON */
+
+    .read-online-btn {
+      background: #16834d;
+      color: white;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .read-online-btn:hover {
+      background: #116b3e;
+    }
+
+    @media (max-width: 600px) {
+      .catalogue-tools {
+        flex-direction: column;
+      }
+
+      .catalogue-tools input,
+      .catalogue-tools select {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <!-- HEADER -->
+
+  <header class="topbar">
+
+    <div class="logo" onclick="window.location.href='index.html'">
+      <span class="logo-mark">TUK</span>
+      <span class="logo-text">Library Search</span>
+    </div>
+
+    <nav class="topnav" id="topnav"></nav>
+
+  </header>
+
+
+  <!-- MAIN CONTENT -->
+
+  <div class="page-wrap" id="admin-content">
+
+    <h1 class="page-title">Manage the catalogue</h1>
+
+    <p class="page-sub">
+      Add, edit or remove catalogue items and manage their digital access.
+      Admin access only.
+    </p>
+
+
+    <!-- ADD / EDIT FORM -->
+
+    <div class="admin-section">
+
+      <div class="auth-card"
+           style="max-width:680px;margin:0 0 30px 0">
+
+        <h3 style="margin-bottom:14px" id="form-title">
+          Add a new item
+        </h3>
+
+        <div id="form-error" class="form-error"></div>
+
+
+        <!-- BASIC INFORMATION -->
+
+        <h3>Basic Information</h3>
+
+        <div class="form-group">
+
+          <label for="f-type">Type</label>
+
+          <input
+            id="f-type"
+            placeholder="book / article / video / reserve"
+            required>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="f-title">Title</label>
+
+          <input id="f-title" required>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="f-author">Author</label>
+
+          <input id="f-author">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="f-year">Year</label>
+
+          <input id="f-year" type="number">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="f-location">Physical Location</label>
+
+          <input
+            id="f-location"
+            placeholder="Main Library — Shelf 4B">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="f-call">Call Number</label>
+
+          <input id="f-call">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="f-copies">Total Physical Copies</label>
+
+          <input
+            id="f-copies"
+            type="number"
+            min="0"
+            value="1">
+
+        </div>
+
+
+        <hr class="admin-divider">
+
+
+        <!-- DIGITAL RESOURCE MANAGEMENT -->
+
+        <div class="digital-fields">
+
+          <h3>Digital Resource Management</h3>
+
+          <p class="admin-help">
+            Configure how users can access the digital version of this item.
+            Only enter links that you have checked and are authorized to share.
+          </p>
+
+
+          <div class="form-group">
+
+            <label for="f-digital-type">
+              Digital Access Type
+            </label>
+
+            <select id="f-digital-type">
+
+              <option value="unavailable">
+                Unavailable — No verified digital copy
+              </option>
+
+              <option value="external">
+                External — Open the provider's website
+              </option>
+
+              <option value="embedded">
+                Embedded — Display the provider's reader inside TUK Library
+              </option>
+
+              <option value="lendable">
+                Lendable — Provider-controlled digital borrowing
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="f-digital-provider">
+              Digital Provider
+            </label>
+
+            <input
+              id="f-digital-provider"
+              placeholder="e.g. Open Library, publisher, institutional repository">
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="f-digital-url">
+              Digital Access URL
+            </label>
+
+            <input
+              id="f-digital-url"
+              type="url"
+              placeholder="https://example.com/book">
+
+            <small class="admin-help">
+              Enter a valid HTTPS link. Leave blank when access is unavailable.
+            </small>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="f-digital-notes">
+              Access Notes
+            </label>
+
+            <textarea
+              id="f-digital-notes"
+              placeholder="Explain access requirements, restrictions or borrowing conditions..."></textarea>
+
+          </div>
+
+
+          <p class="admin-help">
+            <strong>Important:</strong>
+
+            External means users leave TUK Library to access the provider.
+            Embedded should only be used where the provider permits embedding.
+            Lendable means access is controlled by the provider and may require
+            a separate borrowing or sign-in process.
+          </p>
+
+        </div>
+
+
+        <!-- FORM BUTTONS -->
+
+        <div class="action-row" style="margin-top:20px">
+
+          <button
+            class="btn-primary"
+            id="save-btn"
+            onclick="saveItem()">
+
+            Add item
+
+          </button>
+
+
+          <button
+            class="btn-ghost"
+            onclick="resetForm()">
+
+            Clear
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- CATALOGUE TABLE -->
+
+    <div class="admin-section">
+
+      <h2>Catalogue Items</h2>
+
+      <p class="admin-help">
+        Search, filter and manage catalogue information and digital access settings.
+      </p>
+
+
+      <!-- SEARCH AND FILTER CONTROLS -->
+
+      <div class="catalogue-tools">
+
+        <input
+          type="search"
+          id="catalogue-search"
+          placeholder="Search title, author, call number or ID..."
+          autocomplete="off"
+          aria-label="Search catalogue">
+
+        <select
+          id="digital-filter"
+          aria-label="Filter by digital access">
+
+          <option value="all">
+            All Digital Access Types
+          </option>
+
+          <option value="unavailable">
+            Unavailable
+          </option>
+
+          <option value="external">
+            External
+          </option>
+
+          <option value="embedded">
+            Embedded
+          </option>
+
+          <option value="lendable">
+            Lendable
+          </option>
+
+        </select>
+
+        <button
+          type="button"
+          class="btn-ghost catalogue-clear"
+          onclick="clearCatalogueFilters()">
+
+          Clear filters
+
+        </button>
+
+      </div>
+
+
+      <p id="catalogue-count" class="catalogue-count">
+        Loading catalogue...
+      </p>
+
+
+      <div id="items-container">
+        Loading catalogue...
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- JAVASCRIPT -->
+
+  <script src="app.js"></script>
+
+
+  <script>
+
+    // --------------------------------------------------
+    // 1. ADMIN ACCESS CHECK
+    // --------------------------------------------------
+
+    if (!requireLoginOrRedirect()) {
+
+      throw new Error("Redirecting to login.");
+
+    }
+
+
+    if (!isAdmin()) {
+
+      document.getElementById("admin-content").innerHTML = `
+
+        <div class="empty-state">
+
+          <h2>Admin Only</h2>
+
+          <p>
+            You do not have permission to manage this catalogue.
+          </p>
+
+          <button class="btn-primary"
+                  onclick="window.location.href='index.html'">
+            Back Home
+          </button>
+
+        </div>
+
+      `;
+
+      throw new Error("Administrator permission required.");
+
+    }
+
+
+    // --------------------------------------------------
+    // 2. GLOBAL VARIABLES
+    // --------------------------------------------------
+
+    let editingId = null;
+
+    let allItems = [];
+
+
+    // --------------------------------------------------
+    // 3. DIGITAL ACCESS FIELD HELPERS
+    // --------------------------------------------------
+
+    function updateDigitalFields() {
+
+      const accessType =
+        document.getElementById("f-digital-type").value;
+
+      const urlField =
+        document.getElementById("f-digital-url");
+
+      const providerField =
+        document.getElementById("f-digital-provider");
+
+      const unavailable = accessType === "unavailable";
+
+      urlField.disabled = unavailable;
+
+      if (unavailable) {
+
+        urlField.value = "";
+
+        providerField.placeholder =
+          "Optional — leave blank if no provider is known";
+
+      } else {
+
+        providerField.placeholder =
+          "e.g. Open Library, publisher, institutional repository";
+
+      }
+
+    }
+
+
+    document.getElementById("f-digital-type")
+      .addEventListener("change", updateDigitalFields);
+
+
+    // --------------------------------------------------
+    // 4. RESET FORM
+    // --------------------------------------------------
+
+    function resetForm() {
+
+      editingId = null;
+
+      const fields = [
+        "type",
+        "title",
+        "author",
+        "year",
+        "location",
+        "call",
+        "copies",
+        "digital-provider",
+        "digital-url",
+        "digital-notes"
+      ];
+
+      fields.forEach(field => {
+
+        const element =
+          document.getElementById("f-" + field);
+
+        element.value = field === "copies" ? 1 : "";
+
+      });
+
+
+      document.getElementById("f-digital-type").value =
+        "unavailable";
+
+      document.getElementById("form-title").textContent =
+        "Add a new item";
+
+      document.getElementById("save-btn").textContent =
+        "Add item";
+
+      document.getElementById("form-error").textContent = "";
+
+      updateDigitalFields();
+
+    }
+
+
+    // --------------------------------------------------
+    // 5. SAVE NEW OR UPDATED ITEM
+    // --------------------------------------------------
+
+    async function saveItem() {
+
+      const errorBox =
+        document.getElementById("form-error");
+
+      const saveButton =
+        document.getElementById("save-btn");
+
+      errorBox.textContent = "";
+
+
+      const accessType =
+        document.getElementById("f-digital-type").value;
+
+      const digitalUrl =
+        document.getElementById("f-digital-url").value.trim();
+
+      const totalCopies =
+        Number(document.getElementById("f-copies").value);
+
+
+      const title =
+        document.getElementById("f-title").value.trim();
+
+      const type =
+        document.getElementById("f-type").value.trim();
+
+
+      if (!title || !type) {
+
+        errorBox.textContent =
+          "Please enter both the item type and title.";
+
+        return;
+
+      }
+
+
+      if (!Number.isInteger(totalCopies) || totalCopies < 0) {
+
+        errorBox.textContent =
+          "Please enter a valid number of physical copies.";
+
+        return;
+
+      }
+
+
+      if (accessType !== "unavailable") {
+
+        if (!digitalUrl) {
+
+          errorBox.textContent =
+            "Please enter a digital access URL.";
+
+          return;
+
+        }
+
+        try {
+
+          const parsedUrl = new URL(digitalUrl);
+
+          if (parsedUrl.protocol !== "https:") {
+
+            errorBox.textContent =
+              "Digital access URLs must use HTTPS.";
+
+            return;
+
+          }
+
+        } catch {
+
+          errorBox.textContent =
+            "Please enter a valid digital access URL.";
+
+          return;
+
+        }
+
+      }
+
+
+      const body = {
+
+        type,
+
+        title,
+
+        author:
+          document.getElementById("f-author").value.trim(),
+
+        year:
+          Number(document.getElementById("f-year").value) || null,
+
+        location:
+          document.getElementById("f-location").value.trim(),
+
+        call_number:
+          document.getElementById("f-call").value.trim(),
+
+        total_copies: totalCopies,
+
+        digital_access_type: accessType,
+
+        digital_url:
+          accessType === "unavailable" ? "" : digitalUrl,
+
+        digital_provider:
+          document.getElementById("f-digital-provider").value.trim(),
+
+        digital_access_notes:
+          document.getElementById("f-digital-notes").value.trim()
+
+      };
+
+
+      saveButton.disabled = true;
+
+      saveButton.textContent = "Saving...";
+
+
+      try {
+
+        if (editingId) {
+
+          await apiFetch("/api/items/" + editingId, {
+
+            method: "PUT",
+
+            body: JSON.stringify(body)
+
+          });
+
+          showToast("Item and digital access updated.");
+
+        } else {
+
+          await apiFetch("/api/items", {
+
+            method: "POST",
+
+            body: JSON.stringify(body)
+
+          });
+
+          showToast("Item added successfully.");
+
+        }
+
+
+        resetForm();
+
+        await load();
+
+
+      } catch (error) {
+
+        errorBox.textContent = error.message;
+
+        showToast(error.message, true);
+
+      } finally {
+
+        saveButton.disabled = false;
+
+        saveButton.textContent =
+          editingId ? "Save changes" : "Add item";
+
+      }
+
+    }
+
+
+    // --------------------------------------------------
+    // 6. EDIT ITEM
+    // --------------------------------------------------
+
+    async function editItem(itemId) {
+
+      try {
+
+        const response =
+          await apiFetch("/api/items/" + itemId);
+
+        const item = response.item;
+
+        if (!item) {
+
+          throw new Error("Item could not be found.");
+
+        }
+
+        editingId = itemId;
+
+
+        document.getElementById("f-type").value =
+          item.type || "";
+
+        document.getElementById("f-title").value =
+          item.title || "";
+
+        document.getElementById("f-author").value =
+          item.author || "";
+
+        document.getElementById("f-year").value =
+          item.year || "";
+
+        document.getElementById("f-location").value =
+          item.location || "";
+
+        document.getElementById("f-call").value =
+          item.call_number || "";
+
+        document.getElementById("f-copies").value =
+          item.total_copies ?? 1;
+
+
+        document.getElementById("f-digital-type").value =
+          item.digital_access_type || "unavailable";
+
+        document.getElementById("f-digital-provider").value =
+          item.digital_provider || "";
+
+        document.getElementById("f-digital-url").value =
+          item.digital_url || "";
+
+        document.getElementById("f-digital-notes").value =
+          item.digital_access_notes || "";
+
+
+        updateDigitalFields();
+
+
+        document.getElementById("form-title").textContent =
+          "Edit item #" + itemId;
+
+        document.getElementById("save-btn").textContent =
+          "Save changes";
+
+        document.getElementById("form-error").textContent = "";
+
+
+        window.scrollTo({
+
+          top: 0,
+
+          behavior: "smooth"
+
+        });
+
+      } catch (error) {
+
+        showToast(error.message, true);
+
+      }
+
+    }
+
+
+    // --------------------------------------------------
+    // 7. DELETE ITEM
+    // --------------------------------------------------
+
+    async function deleteItem(itemId) {
+
+      if (!confirm("Are you sure you want to delete this item?")) {
+
+        return;
+
+      }
+
+      try {
+
+        await apiFetch("/api/items/" + itemId, {
+
+          method: "DELETE"
+
+        });
+
+        showToast("Item deleted successfully.");
+
+        await load();
+
+      } catch (error) {
+
+        showToast(error.message, true);
+
+      }
+
+    }
+
+
+    // --------------------------------------------------
+    // 8. DIGITAL STATUS LABEL
+    // --------------------------------------------------
+
+    function digitalStatusLabel(item) {
+
+      const type =
+        item.digital_access_type || "unavailable";
+
+      const labels = {
+
+        unavailable: "Unavailable",
+
+        external: "External",
+
+        embedded: "Embedded",
+
+        lendable: "Lendable"
+
+      };
+
+      const available = type !== "unavailable";
+
+      return `
+
+        <span class="digital-status-label ${available ? "available" : "unavailable"}">
+
+          ${labels[type] || "Unknown"}
+
+        </span>
+
+      `;
+
+    }
+
+
+    // --------------------------------------------------
+    // 9. OPEN ITEM READER
+    // --------------------------------------------------
+
+    function readOnline(itemId) {
+
+      window.open(
+        "reader.html?id=" + encodeURIComponent(itemId),
+        "_blank",
+        "noopener,noreferrer"
+      );
+
+    }
+
+
+    // --------------------------------------------------
+    // 10. FILTER AND DISPLAY CATALOGUE
+    // --------------------------------------------------
+
+    function renderCatalogue() {
+
+      const container =
+        document.getElementById("items-container");
+
+      const searchTerm =
+        document.getElementById("catalogue-search")
+          .value.trim().toLowerCase();
+
+      const digitalFilter =
+        document.getElementById("digital-filter").value;
+
+
+      const filteredItems = allItems.filter(item => {
+
+        const searchableText = [
+
+          item.id,
+
+          item.title,
+
+          item.author,
+
+          item.call_number,
+
+          item.type
+
+        ].join(" ").toLowerCase();
+
+
+        const matchesSearch =
+          searchableText.includes(searchTerm);
+
+
+        const accessType =
+          item.digital_access_type || "unavailable";
+
+
+        const matchesDigital =
+          digitalFilter === "all" ||
+          accessType === digitalFilter;
+
+
+        return matchesSearch && matchesDigital;
+
+      });
+
+
+      document.getElementById("catalogue-count").textContent =
+
+        `Showing ${filteredItems.length} of ${allItems.length} catalogue items`;
+
+
+      if (!filteredItems.length) {
+
+        container.innerHTML = `
+
+          <div class="catalogue-empty">
+
+            <h3>No matching items found</h3>
+
+            <p>
+              Try another title, author, call number or digital access filter.
+            </p>
+
+          </div>
+
+        `;
+
+        return;
+
+      }
+
+
+      // Build catalogue rows
+
+      const rows = filteredItems.map(item => `
+
+        <tr>
+
+          <td>
+            📘 ${escapeHtml(item.title || "Untitled")}
+          </td>
+
+          <td>
+            ${escapeHtml(item.type || "")}
+          </td>
+
+          <td>
+            ${escapeHtml(item.author || "Unknown")}
+          </td>
+
+          <td>
+            ${Number(item.available_copies) || 0}
+            /
+            ${Number(item.total_copies) || 0}
+          </td>
+
+          <td>
+            ${digitalStatusLabel(item)}
+          </td>
+
+          <td>
+
+            <div class="admin-actions">
+
+              <button
+                class="read-online-btn"
+                type="button"
+                onclick="readOnline(${Number(item.id)})">
+                Read Online
+              </button>
+
+              <button
+                class="btn-ghost"
+                onclick="editItem(${Number(item.id)})">
+                Edit
+              </button>
+
+              <button
+                class="btn-ghost"
+                onclick="deleteItem(${Number(item.id)})">
+                Delete
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+      `).join("");
+
+
+      container.innerHTML = `
+
+        <div class="admin-table-wrap">
+
+          <table class="data-table">
+
+            <thead>
+
+              <tr>
+
+                <th>Title</th>
+
+                <th>Type</th>
+
+                <th>Author</th>
+
+                <th>Physical Copies</th>
+
+                <th>Digital Access</th>
+
+                <th>Actions</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              ${rows}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      `;
+
+    }
+
+
+    // --------------------------------------------------
+    // 11. CLEAR SEARCH AND FILTERS
+    // --------------------------------------------------
+
+    function clearCatalogueFilters() {
+
+      document.getElementById("catalogue-search").value = "";
+
+      document.getElementById("digital-filter").value = "all";
+
+      renderCatalogue();
+
+    }
+
+
+    // --------------------------------------------------
+    // 12. LOAD CATALOGUE
+    // --------------------------------------------------
+
+    async function load() {
+
+      const container =
+        document.getElementById("items-container");
+
+      container.innerHTML = "Loading catalogue...";
+
+      document.getElementById("catalogue-count")
+        .textContent = "Loading catalogue...";
+
+
+      try {
+
+        const response =
+          await apiFetch("/api/search?q=");
+
+        allItems = response.items || [];
+
+        renderCatalogue();
+
+      } catch (error) {
+
+        container.innerHTML = `
+
+          <div class="catalogue-empty">
+
+            <h3>Unable to load catalogue</h3>
+
+            <p>${escapeHtml(error.message)}</p>
+
+          </div>
+
+        `;
+
+        document.getElementById("catalogue-count")
+          .textContent = "Could not load catalogue.";
+
+      }
+
+    }
+
+
+    // --------------------------------------------------
+    // 13. INITIALIZATION
+    // --------------------------------------------------
+
+    updateDigitalFields();
+
+
+    document.getElementById("catalogue-search")
+      .addEventListener("input", renderCatalogue);
+
+
+    document.getElementById("digital-filter")
+      .addEventListener("change", renderCatalogue);
+
+
+    load();
+
+
+    window.onThemeChange = load;
+
+  </script>
+
+</body>
+
+</html>

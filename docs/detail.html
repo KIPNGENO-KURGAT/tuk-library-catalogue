@@ -1,0 +1,2547 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="description"
+    content="View TUK Library catalogue records, physical copy availability, bibliographic details and verified online access information."
+  >
+
+  <title>Catalogue Record | TUK Library Catalogue</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* =====================================================
+       TUK LIBRARY — KOHA-INSPIRED CATALOGUE RECORD
+       COSC 435 USER INTERFACE DESIGN PROTOTYPE
+       ===================================================== */
+
+    :root {
+      --record-primary: #174b73;
+      --record-dark: #123650;
+      --record-accent: #d99b36;
+      --record-bg: #f4f6f8;
+      --record-panel: #ffffff;
+      --record-text: #263747;
+      --record-muted: #687888;
+      --record-border: #dce3e9;
+      --record-success: #23794e;
+      --record-warning: #a66b16;
+      --record-danger: #b33c3c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--record-bg);
+      color: var(--record-text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 10px;
+      z-index: 500;
+      background: white;
+      color: var(--record-dark);
+      padding: 10px 14px;
+      border-radius: 5px;
+    }
+
+    .skip-link:focus {
+      left: 10px;
+    }
+
+    /* HEADER */
+
+    .record-header {
+      background: var(--record-dark);
+      color: white;
+      min-height: 70px;
+      padding: 12px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .record-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      text-decoration: none;
+    }
+
+    .record-logo-mark {
+      background: white;
+      color: var(--record-dark);
+      padding: 9px 12px;
+      border-radius: 5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .record-logo-text {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .record-header .topnav {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .record-header .topnav a {
+      color: white;
+    }
+
+    /* SECONDARY NAVIGATION */
+
+    .record-navigation {
+      background: white;
+      border-bottom: 1px solid var(--record-border);
+      padding: 13px 5%;
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .record-navigation a {
+      color: var(--record-primary);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .record-navigation a:hover {
+      text-decoration: underline;
+    }
+
+    /* PAGE LAYOUT */
+
+    .record-page {
+      width: 90%;
+      max-width: 1200px;
+      margin: 30px auto 55px;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--record-muted);
+      margin-bottom: 22px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .breadcrumb a {
+      color: var(--record-primary);
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    /* RECORD HEADING */
+
+    .record-heading {
+      margin-bottom: 20px;
+    }
+
+    .record-label {
+      display: inline-block;
+      background: #e6f0f7;
+      color: var(--record-primary);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+
+    .record-heading h1 {
+      color: var(--record-dark);
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.35;
+      margin: 0 0 8px;
+    }
+
+    .record-heading p {
+      color: var(--record-muted);
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* MAIN RECORD */
+
+    .detail-hero {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 30px;
+      background: var(--record-panel);
+      border: 1px solid var(--record-border);
+      border-radius: 10px;
+      padding: 28px;
+      margin-bottom: 25px;
+      box-shadow: 0 3px 12px rgba(20, 45, 65, 0.04);
+    }
+
+    .detail-cover-wrap {
+      min-width: 0;
+    }
+
+    .detail-cover-large {
+      width: 100%;
+      max-width: 250px;
+      height: 340px;
+      margin: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #edf1f5;
+      border: 1px solid var(--record-border);
+    }
+
+    .detail-cover-large img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .detail-cover-large .fallback-cover {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .detail-cover-large .fallback-cover span {
+      font-size: 45px;
+      margin-bottom: 15px;
+    }
+
+    .detail-cover-large .fallback-cover h4 {
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-info-large {
+      min-width: 0;
+    }
+
+    .detail-author-large {
+      color: var(--record-muted);
+      font-size: 15px;
+      margin: 0 0 13px;
+    }
+
+    /* RATINGS */
+
+    .star-rating {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stars {
+      color: #e5a32e;
+      font-size: 19px;
+      letter-spacing: 2px;
+    }
+
+    .star-rating .count {
+      color: var(--record-muted);
+      font-size: 12px;
+    }
+
+    /* ACTION BUTTONS */
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .detail-actions button,
+    .review-submit {
+      border: none;
+      border-radius: 5px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--record-primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--record-dark);
+    }
+
+    .btn-ghost {
+      background: #eaf1f6;
+      color: var(--record-primary);
+      border: 1px solid #d1e0eb !important;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #dceaf4;
+    }
+
+    .btn-fav {
+      background: #fff0f0;
+      color: #a93636;
+      border: 1px solid #f1d2d2 !important;
+    }
+
+    .btn-fav.saved {
+      background: #fce4e4;
+    }
+
+    .detail-actions button:disabled,
+    .review-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* DIGITAL ACCESS STATUS */
+
+    .digital-section {
+      margin: 18px 0;
+    }
+
+    .digital-section h3 {
+      color: var(--record-dark);
+      font-size: 15px;
+      margin: 0 0 9px;
+    }
+
+    .digital-status {
+      padding: 13px 15px;
+      border-radius: 6px;
+      background: rgba(128, 128, 128, 0.09);
+      font-size: 13px;
+      line-height: 1.7;
+      border-left: 4px solid #888;
+    }
+
+    .digital-status strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .digital-status.available {
+      border-left-color: var(--record-success);
+      background: #edf8f1;
+      color: #225b3d;
+    }
+
+    .digital-status.unavailable {
+      border-left-color: var(--record-warning);
+      background: #fff7e9;
+      color: #755018;
+    }
+
+    .digital-status.unknown {
+      border-left-color: #888;
+    }
+
+    .digital-status a {
+      display: inline-block;
+      margin-top: 7px;
+      color: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* PHYSICAL HOLDINGS */
+
+    .holdings-panel {
+      border: 1px solid var(--record-border);
+      border-radius: 7px;
+      padding: 16px;
+      margin: 20px 0;
+      background: #fafcfd;
+    }
+
+    .holdings-panel h3 {
+      margin: 0 0 13px;
+      color: var(--record-dark);
+      font-size: 16px;
+    }
+
+    .availability-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 20px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .availability-indicator.available {
+      color: #206b43;
+      background: #e3f4e9;
+    }
+
+    .availability-indicator.unavailable {
+      color: #945e13;
+      background: #fff0d5;
+    }
+
+    .availability-indicator.unknown {
+      color: #59636d;
+      background: #e9edf0;
+    }
+
+    .holdings-note {
+      color: var(--record-muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    /* METADATA */
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: minmax(120px, 0.7fr) minmax(0, 1.6fr);
+      gap: 11px 15px;
+      margin: 20px 0;
+      font-size: 13px;
+    }
+
+    .detail-meta-grid dt {
+      color: var(--record-muted);
+      font-weight: 600;
+    }
+
+    .detail-meta-grid dd {
+      margin: 0;
+      color: var(--record-text);
+      overflow-wrap: anywhere;
+    }
+
+    /* DESCRIPTION */
+
+    .detail-desc {
+      color: var(--record-text);
+      font-size: 14px;
+      line-height: 1.8;
+      border-top: 1px solid var(--record-border);
+      padding-top: 17px;
+      margin-top: 17px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .description-heading {
+      color: var(--record-dark);
+      font-size: 16px;
+      margin: 20px 0 0;
+    }
+
+    /* REVIEWS */
+
+    .reviews-section {
+      background: var(--record-panel);
+      border: 1px solid var(--record-border);
+      border-radius: 9px;
+      padding: 24px;
+      margin-bottom: 25px;
+    }
+
+    .reviews-section h2,
+    .similar-section h2 {
+      color: var(--record-dark);
+      font-size: 21px;
+      margin: 0 0 18px;
+    }
+
+    .review-card {
+      border-top: 1px solid var(--record-border);
+      padding: 16px 0;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .review-user {
+      color: var(--record-dark);
+      font-size: 13px;
+      font-weight: 700;
+      margin-right: 10px;
+    }
+
+    .review-stars {
+      color: #e5a32e;
+      font-size: 14px;
+    }
+
+    .review-date {
+      color: var(--record-muted);
+      font-size: 11px;
+    }
+
+    .review-body {
+      color: var(--record-text);
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .add-review-box {
+      background: #f7f9fb;
+      border: 1px solid var(--record-border);
+      border-radius: 7px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .add-review-box h3 {
+      color: var(--record-dark);
+      font-size: 15px;
+      margin: 0 0 12px;
+    }
+
+    .star-select {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .star-select button {
+      border: none;
+      background: transparent;
+      color: #bdc4ca;
+      font-size: 28px;
+      cursor: pointer;
+      padding: 2px;
+      line-height: 1.2;
+    }
+
+    .star-select button.active {
+      color: #e5a32e;
+    }
+
+    .rating-instruction {
+      color: var(--record-muted);
+      font-size: 12px;
+      margin: 0 0 9px;
+    }
+
+    .add-review-box textarea {
+      display: block;
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+      border: 1px solid var(--record-border);
+      border-radius: 5px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font: inherit;
+      font-size: 13px;
+      background: white;
+      color: var(--record-text);
+    }
+
+    .reviews-message {
+      color: var(--record-muted);
+      font-size: 13px;
+      padding: 12px 0;
+    }
+
+    /* SIMILAR BOOKS */
+
+    .similar-section {
+      background: var(--record-panel);
+      border: 1px solid var(--record-border);
+      border-radius: 9px;
+      padding: 24px;
+      margin-bottom: 25px;
+    }
+
+    .similar-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 15px;
+    }
+
+    .similar-row .book-card {
+      cursor: pointer;
+    }
+
+    .similar-row .book-card:focus-visible {
+      outline: 3px solid var(--record-accent);
+      outline-offset: 3px;
+    }
+
+    /* LOADING AND ERROR */
+
+    .record-loading {
+      height: 350px;
+      margin-top: 30px;
+      border-radius: 10px;
+    }
+
+    .record-error {
+      background: var(--record-panel);
+      border: 1px solid var(--record-border);
+      border-radius: 9px;
+      padding: 35px 25px;
+      text-align: center;
+      margin-top: 35px;
+    }
+
+    .record-error h2 {
+      color: var(--record-dark);
+    }
+
+    .record-error p {
+      color: var(--record-muted);
+      line-height: 1.7;
+    }
+
+    /* HELP WINDOW */
+
+    .help-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 100;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 450px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: white;
+      color: var(--record-text);
+      border-radius: 9px;
+      padding: 25px;
+      position: relative;
+    }
+
+    .overlay-close {
+      position: absolute;
+      right: 15px;
+      top: 12px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .help-steps {
+      line-height: 1.9;
+      padding-left: 22px;
+    }
+
+    /* DARK MODE */
+
+    body.dark {
+      background: #111c27;
+      color: #e5edf5;
+    }
+
+    body.dark .record-navigation {
+      background: #192938;
+      border-color: #344657;
+    }
+
+    body.dark .record-navigation a {
+      color: #d9e8f5;
+    }
+
+    body.dark .detail-hero,
+    body.dark .reviews-section,
+    body.dark .similar-section,
+    body.dark .record-error {
+      background: #192938;
+      border-color: #344657;
+    }
+
+    body.dark .record-heading h1,
+    body.dark .reviews-section h2,
+    body.dark .similar-section h2,
+    body.dark .holdings-panel h3,
+    body.dark .description-heading,
+    body.dark .review-user {
+      color: #e8f1f8;
+    }
+
+    body.dark .record-heading p,
+    body.dark .detail-author-large,
+    body.dark .breadcrumb,
+    body.dark .record-error p {
+      color: #b8c8d6;
+    }
+
+    body.dark .record-label {
+      background: #29465d;
+      color: #d5e9f8;
+    }
+
+    body.dark .detail-cover-large {
+      background: #26394a;
+      border-color: #3a5063;
+    }
+
+    body.dark .holdings-panel,
+    body.dark .add-review-box {
+      background: #203244;
+      border-color: #3a5063;
+    }
+
+    body.dark .detail-meta-grid dd,
+    body.dark .detail-desc,
+    body.dark .review-body {
+      color: #dbe5ee;
+    }
+
+    body.dark .detail-meta-grid dt,
+    body.dark .review-date,
+    body.dark .rating-instruction,
+    body.dark .reviews-message {
+      color: #b8c8d6;
+    }
+
+    body.dark .detail-desc,
+    body.dark .review-card {
+      border-color: #3a5063;
+    }
+
+    body.dark .btn-ghost {
+      background: #2a4053;
+      color: #e1edf7;
+      border-color: #50677b !important;
+    }
+
+    body.dark .digital-status.available {
+      background: #193b2d;
+      color: #bce8ca;
+    }
+
+    body.dark .digital-status.unavailable {
+      background: #42351f;
+      color: #f2d39d;
+    }
+
+    body.dark .digital-status.unknown {
+      background: #293746;
+      color: #d2dce5;
+    }
+
+    body.dark .availability-indicator.available {
+      background: #214b36;
+      color: #c4edcf;
+    }
+
+    body.dark .availability-indicator.unavailable {
+      background: #4a3a20;
+      color: #f4d49e;
+    }
+
+    body.dark .availability-indicator.unknown {
+      background: #354352;
+      color: #d6e0e9;
+    }
+
+    body.dark .add-review-box textarea {
+      background: #152331;
+      border-color: #50677b;
+      color: #e5edf5;
+    }
+
+    body.dark .overlay-card {
+      background: #203244;
+      color: #e5edf5;
+    }
+
+    body.dark .overlay-close {
+      color: #e5edf5;
+    }
+
+    /* ACCESSIBILITY */
+
+    button:focus-visible,
+    a:focus-visible,
+    textarea:focus-visible,
+    .star-select button:focus-visible {
+      outline: 3px solid var(--record-accent);
+      outline-offset: 3px;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 750px) {
+      .detail-hero {
+        grid-template-columns: 1fr;
+        padding: 20px;
+      }
+
+      .detail-cover-large {
+        max-width: 210px;
+        height: 290px;
+      }
+
+      .record-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .record-navigation {
+        gap: 15px;
+      }
+
+      .record-page {
+        width: 94%;
+      }
+    }
+
+    @media(max-width: 480px) {
+      .record-logo-text {
+        font-size: 17px;
+      }
+
+      .detail-actions {
+        flex-direction: column;
+      }
+
+      .detail-actions button {
+        width: 100%;
+      }
+
+      .detail-meta-grid {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+
+      .detail-meta-grid dd {
+        margin-bottom: 10px;
+      }
+
+      .reviews-section,
+      .similar-section {
+        padding: 17px;
+      }
+
+      .record-header .topnav {
+        gap: 10px;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main-content">
+    Skip to catalogue record
+  </a>
+
+  <!-- HEADER -->
+
+  <header class="record-header">
+
+    <a
+      class="record-logo"
+      href="index.html"
+      aria-label="TUK Library Catalogue home"
+    >
+      <span class="record-logo-mark">OPAC</span>
+
+      <span class="record-logo-text">
+        TUK Library Catalogue
+      </span>
+    </a>
+
+    <nav
+      class="topnav"
+      id="topnav"
+      aria-label="User account navigation"
+    ></nav>
+
+  </header>
+
+  <!-- SECONDARY NAVIGATION -->
+
+  <nav
+    class="record-navigation"
+    aria-label="Catalogue navigation"
+  >
+    <a href="index.html">Home</a>
+    <a href="results.html?q=">Search Catalogue</a>
+    <a href="results.html?q=&type=book">Books</a>
+    <a href="account.html">My Account</a>
+  </nav>
+
+  <!-- MAIN RECORD CONTENT -->
+
+  <main class="record-page" id="main-content" aria-live="polite">
+
+    <div
+      class="skeleton record-loading"
+      aria-label="Loading catalogue record"
+    ></div>
+
+  </main>
+
+  <!-- HELP BUTTON -->
+
+  <button
+    class="help-fab"
+    onclick="openHelp()"
+    aria-label="Open catalogue help"
+    title="Catalogue help"
+    type="button"
+  >
+    ?
+  </button>
+
+  <!-- HELP WINDOW -->
+
+  <div
+    id="help-overlay"
+    class="overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="help-heading"
+  >
+
+    <div class="overlay-card">
+
+      <button
+        class="overlay-close"
+        onclick="closeHelp()"
+        aria-label="Close help"
+        type="button"
+      >
+        ✕
+      </button>
+
+      <h2 id="help-heading">
+        Understanding a Catalogue Record
+      </h2>
+
+      <p>
+        A catalogue record provides information that helps users
+        identify and access a library resource.
+      </p>
+
+      <ol class="help-steps">
+
+        <li>
+          <strong>Bibliographic information:</strong>
+          View the title, author, publication year and description.
+        </li>
+
+        <li>
+          <strong>Physical holdings:</strong>
+          Check the number of copies and the recorded library location.
+        </li>
+
+        <li>
+          <strong>Physical borrowing:</strong>
+          Log in to use the borrowing function when a physical copy is available.
+        </li>
+
+        <li>
+          <strong>Online access:</strong>
+          Use the digital access option only when a verified electronic resource is available.
+        </li>
+
+        <li>
+          <strong>Reviews and favourites:</strong>
+          Log in to save resources and share your review.
+        </li>
+
+      </ol>
+
+    </div>
+
+  </div>
+
+  <!-- EXISTING APPLICATION SCRIPT -->
+
+  <script src="app.js"></script>
+
+  <script>
+
+    /* ===================================================
+       1. GLOBAL VARIABLES
+       =================================================== */
+
+    const id = getParam("id");
+
+    let isSaved = false;
+    let selectedRating = 0;
+    let currentItem = null;
+    let currentDigital = null;
+    let reviewsAvailable = true;
+
+
+    /* ===================================================
+       2. SAFE URL VALIDATION
+       =================================================== */
+
+    function getSafeHttpUrl(value) {
+
+      if (!value || typeof value !== "string") {
+        return null;
+      }
+
+      try {
+
+        const url = new URL(value);
+
+        if (
+          url.protocol !== "https:" &&
+          url.protocol !== "http:"
+        ) {
+          return null;
+        }
+
+        return url.href;
+
+      } catch (error) {
+
+        return null;
+
+      }
+
+    }
+
+
+    /* ===================================================
+       3. STAR RATINGS
+       =================================================== */
+
+    function getStars(rating) {
+
+      rating = Math.max(
+        0,
+        Math.min(5, Number(rating) || 0)
+      );
+
+      const full = Math.floor(rating);
+      const half = rating % 1 >= 0.5 ? 1 : 0;
+      const empty = Math.max(0, 5 - full - half);
+
+      return "★".repeat(full) +
+        (half ? "½" : "") +
+        "☆".repeat(empty);
+
+    }
+
+
+    /* ===================================================
+       4. SIMILAR BOOK CARDS
+       =================================================== */
+
+    function bookCard(book) {
+
+      const title = book.title || "Untitled Resource";
+
+      const cover = book.cover_url
+
+        ? `
+          <img
+            src="${escapeHtml(book.cover_url)}"
+            alt="${escapeHtml(title)}"
+            loading="lazy"
+            onerror="this.parentElement.innerHTML='<div class=&quot;fallback-cover&quot;><span>📘</span><h4>${escapeHtml(title)}</h4></div>'"
+          >
+        `
+
+        : `
+          <div class="fallback-cover grad-${(title.length % 6) + 1}">
+            <span>📘</span>
+            <h4>${escapeHtml(title)}</h4>
+          </div>
+        `;
+
+      return `
+
+        <div
+          class="book-card"
+          onclick="window.location.href='detail.html?id=${encodeURIComponent(book.id)}'"
+          tabindex="0"
+          role="link"
+          aria-label="View ${escapeHtml(title)}"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='detail.html?id=${encodeURIComponent(book.id)}'}"
+        >
+
+          <div class="book-cover">
+            ${cover}
+          </div>
+
+          <div class="book-title">
+            ${escapeHtml(title)}
+          </div>
+
+          <div class="book-author">
+            ${escapeHtml(book.author || "Unknown Author")}
+          </div>
+
+        </div>
+
+      `;
+
+    }
+
+
+    /* ===================================================
+       5. DIGITAL ACCESS STATUS
+       =================================================== */
+
+    async function getDigitalStatus() {
+
+      try {
+
+        const data = await apiFetch(
+          `/api/read/${encodeURIComponent(id)}`
+        );
+
+        if (!data || data.available !== true) {
+
+          return {
+
+            status: "unavailable",
+            available: false,
+            mode: null,
+            url: null,
+
+            heading: "Online Access Unavailable",
+
+            message: data?.message ||
+              "A verified digital copy is not currently available for this catalogue item."
+
+          };
+
+        }
+
+        if (data.mode === "external") {
+
+          const safeUrl = getSafeHttpUrl(data.url);
+
+          if (!safeUrl) {
+
+            return {
+
+              status: "unknown",
+              available: false,
+              mode: null,
+              url: null,
+
+              heading: "Digital Link Not Verified",
+
+              message:
+                "The external digital access link could not be validated. Online access has therefore been disabled."
+
+            };
+
+          }
+
+          return {
+
+            status: "available",
+            available: true,
+            mode: "external",
+            url: safeUrl,
+
+            heading: data.accessType === "lendable"
+              ? "External Digital Lending Available"
+              : "External Digital Access Available",
+
+            message: data.notes ||
+              "An electronic resource is available through an external digital provider."
+
+          };
+
+        }
+
+        if (data.mode === "embedded") {
+
+          const safeUrl = getSafeHttpUrl(data.url);
+
+          if (!safeUrl || !safeUrl.startsWith("https://")) {
+
+            return {
+
+              status: "unknown",
+              available: false,
+              mode: null,
+              url: null,
+
+              heading: "Digital Link Not Verified",
+
+              message:
+                "The embedded digital access link could not be validated."
+
+            };
+
+          }
+
+          return {
+
+            status: "available",
+            available: true,
+            mode: "embedded",
+            url: safeUrl,
+
+            heading: "Online Reading Available",
+
+            message: data.notes ||
+              "This resource is configured for online reading through the library prototype."
+
+          };
+
+        }
+
+        return {
+
+          status: "unknown",
+          available: false,
+          mode: null,
+          url: null,
+
+          heading: "Digital Access Not Verified",
+
+          message:
+            "The digital access configuration could not be verified. Online reading has therefore been disabled."
+
+        };
+
+      } catch (error) {
+
+        console.error("Digital access check failed:", error);
+
+        return {
+
+          status: "unknown",
+          available: false,
+          mode: null,
+          url: null,
+
+          heading: "Digital Access Could Not Be Checked",
+
+          message:
+            "The system could not verify the digital resource at this time. Please check the catalogue record again later."
+
+        };
+
+      }
+
+    }
+
+
+    /* ===================================================
+       6. PHYSICAL AVAILABILITY
+       =================================================== */
+
+    function getPhysicalAvailability(item) {
+
+      const total = Number(item.total_copies);
+      const available = Number(item.available_copies);
+
+      if (
+        !Number.isFinite(total) ||
+        !Number.isFinite(available) ||
+        total < 0 ||
+        available < 0 ||
+        available > total
+      ) {
+
+        return {
+
+          status: "unknown",
+          available: null,
+          total: null,
+
+          heading: "Availability Not Confirmed",
+
+          message:
+            "Physical copy availability information has not been confirmed."
+
+        };
+
+      }
+
+      if (available > 0) {
+
+        return {
+
+          status: "available",
+          available,
+          total,
+
+          heading: "Physical Copies Available",
+
+          message:
+            `${available} of ${total} physical copies are currently recorded as available.`
+
+        };
+
+      }
+
+      return {
+
+        status: "unavailable",
+        available,
+        total,
+
+        heading: "Currently Unavailable",
+
+        message: total > 0
+          ? "No physical copies are currently recorded as available."
+          : "No physical copies have been recorded for this item."
+
+      };
+
+    }
+
+
+    /* ===================================================
+       7. DIGITAL STATUS HTML
+       =================================================== */
+
+    function buildDigitalStatus(digital) {
+
+      let accessLink = "";
+
+      if (digital.available && digital.url) {
+
+        accessLink = `
+
+          <a
+            href="${escapeHtml(digital.url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open external digital resource
+          </a>
+
+        `;
+
+      }
+
+      return `
+
+        <div class="digital-section">
+
+          <h3>Electronic Resource Access</h3>
+
+          <div class="digital-status ${digital.status}">
+
+            <strong>
+              ${escapeHtml(digital.heading)}
+            </strong>
+
+            ${escapeHtml(digital.message)}
+
+            ${accessLink}
+
+          </div>
+
+        </div>
+
+      `;
+
+    }
+
+
+    /* ===================================================
+       8. PHYSICAL HOLDINGS HTML
+       =================================================== */
+
+    function buildHoldings(availability, item) {
+
+      const location = item.location || "Not specified";
+      const callNumber = item.call_number || "Not specified";
+
+      const indicator = availability.status === "available"
+
+        ? `
+          <span class="availability-indicator available">
+            ● Available
+          </span>
+        `
+
+        : availability.status === "unavailable"
+
+          ? `
+            <span class="availability-indicator unavailable">
+              ● Unavailable
+            </span>
+          `
+
+          : `
+            <span class="availability-indicator unknown">
+              ● Availability unconfirmed
+            </span>
+          `;
+
+      const count = availability.available === null
+
+        ? "Not confirmed"
+
+        : `${availability.available} available out of ${availability.total} copies`;
+
+      return `
+
+        <div class="holdings-panel">
+
+          <h3>Physical Item Information</h3>
+
+          ${indicator}
+
+          <dl class="detail-meta-grid">
+
+            <dt>Copies</dt>
+            <dd>${escapeHtml(count)}</dd>
+
+            <dt>Library Location</dt>
+            <dd>${escapeHtml(location)}</dd>
+
+            <dt>Call Number</dt>
+            <dd>${escapeHtml(callNumber)}</dd>
+
+          </dl>
+
+          <p class="holdings-note">
+            Availability and location information is based on the
+            catalogue data recorded by the library prototype.
+          </p>
+
+        </div>
+
+      `;
+
+    }
+
+
+    /* ===================================================
+       9. BUILD REVIEWS
+       =================================================== */
+
+    function buildReviews(reviews) {
+
+      if (!reviews.length) {
+
+        return `
+
+          <p class="reviews-message">
+            No reviews have been submitted for this resource yet.
+          </p>
+
+        `;
+
+      }
+
+      return reviews.map(review => {
+
+        const rating = Math.max(
+          0,
+          Math.min(5, Number(review.rating) || 0)
+        );
+
+        const date = review.created_at
+          ? new Date(review.created_at).toLocaleDateString()
+          : "";
+
+        return `
+
+          <div class="review-card">
+
+            <div class="review-header">
+
+              <div>
+
+                <span class="review-user">
+                  ${escapeHtml(review.user_name || "Library Member")}
+                </span>
+
+                <span class="review-stars" aria-label="${rating} out of 5 stars">
+                  ${"★".repeat(rating)}${"☆".repeat(5 - rating)}
+                </span>
+
+              </div>
+
+              <span class="review-date">
+                ${escapeHtml(date)}
+              </span>
+
+            </div>
+
+            ${review.body
+              ? `<div class="review-body">${escapeHtml(review.body)}</div>`
+              : ""}
+
+          </div>
+
+        `;
+
+      }).join("");
+
+    }
+
+
+    /* ===================================================
+       10. REVIEW FORM
+       =================================================== */
+
+    function buildReviewForm(user) {
+
+      if (!user) {
+
+        return `
+
+          <p style="font-size:14px;margin-bottom:20px">
+
+            <a href="login.html">Log in</a>
+            to write a review of this resource.
+
+          </p>
+
+        `;
+
+      }
+
+      return `
+
+        <div class="add-review-box">
+
+          <h3>Write a Review</h3>
+
+          <p class="rating-instruction">
+            Select a rating and share your feedback.
+          </p>
+
+          <div
+            class="star-select"
+            id="star-input"
+            role="group"
+            aria-label="Select a rating"
+          >
+
+            ${[1, 2, 3, 4, 5].map(number => `
+
+              <button
+                type="button"
+                data-val="${number}"
+                aria-label="${number} star${number === 1 ? "" : "s"}"
+                aria-pressed="false"
+              >★</button>
+
+            `).join("")}
+
+          </div>
+
+          <label for="review-body">
+            Your review
+          </label>
+
+          <textarea
+            id="review-body"
+            placeholder="Share your thoughts about this resource..."
+            maxlength="2000"
+            required
+          ></textarea>
+
+          <button
+            class="btn-primary review-submit"
+            id="review-submit"
+            onclick="submitReview()"
+            type="button"
+          >
+            Submit Review
+          </button>
+
+        </div>
+
+      `;
+
+    }
+
+
+    /* ===================================================
+       11. CONNECT RATING SELECTOR
+       =================================================== */
+
+    function connectStarSelector() {
+
+      selectedRating = 0;
+
+      const stars = document.querySelectorAll("#star-input button");
+
+      function updateStars(value) {
+
+        selectedRating = value;
+
+        stars.forEach(star => {
+
+          const active =
+            Number(star.getAttribute("data-val")) <= value;
+
+          star.classList.toggle("active", active);
+
+          star.setAttribute(
+            "aria-pressed",
+            Number(star.getAttribute("data-val")) === value
+              ? "true"
+              : "false"
+          );
+
+        });
+
+      }
+
+      stars.forEach(star => {
+
+        const value = Number(star.getAttribute("data-val"));
+
+        star.addEventListener("click", () => {
+          updateStars(value);
+        });
+
+      });
+
+    }
+
+
+    /* ===================================================
+       12. LOAD BOOK DETAILS
+       =================================================== */
+
+    async function load() {
+
+      const container = document.getElementById("main-content");
+
+      try {
+
+        if (!id) {
+          throw new Error("No catalogue item was selected.");
+        }
+
+        // FETCH CATALOGUE RECORD
+
+        const data = await apiFetch(
+          `/api/items/${encodeURIComponent(id)}`
+        );
+
+        const r = data.item;
+
+        if (!r) {
+          throw new Error("The catalogue record could not be found.");
+        }
+
+        currentItem = r;
+
+        const rating = data.rating || {
+          average: 0,
+          count: 0
+        };
+
+        const similar = Array.isArray(data.similar)
+          ? data.similar
+          : [];
+
+
+        // CHECK DIGITAL ACCESS
+
+        const digital = await getDigitalStatus();
+
+        currentDigital = digital;
+
+
+        // CHECK PHYSICAL AVAILABILITY
+
+        const physical = getPhysicalAvailability(r);
+
+
+        // LOAD REVIEWS WITHOUT BLOCKING THE MAIN RECORD
+
+        let reviews = [];
+
+        try {
+
+          const revData = await apiFetch(
+            `/api/items/${encodeURIComponent(id)}/reviews`
+          );
+
+          reviews = Array.isArray(revData.reviews)
+            ? revData.reviews
+            : [];
+
+          reviewsAvailable = true;
+
+        } catch (error) {
+
+          console.warn("Reviews could not be loaded:", error);
+
+          reviewsAvailable = false;
+
+        }
+
+
+        // CHECK FAVOURITES AND USER HISTORY
+
+        let user = null;
+
+        if (isLoggedIn()) {
+
+          try {
+
+            user = currentUser();
+
+          } catch (error) {
+
+            console.warn("User details could not be loaded:", error);
+
+          }
+
+          try {
+
+            const favs = await apiFetch("/api/favourites");
+
+            isSaved = (favs.items || []).some(
+              item => String(item.id) === String(id)
+            );
+
+          } catch (error) {
+
+            console.warn("Favourites could not be loaded:", error);
+
+          }
+
+          apiFetch(
+            `/api/history/${encodeURIComponent(id)}`,
+            {
+              method: "POST",
+              body: JSON.stringify({
+                action: "view"
+              })
+            }
+          ).catch(error => {
+
+            console.warn(
+              "Viewing history could not be updated:",
+              error
+            );
+
+          });
+
+        } else {
+
+          isSaved = false;
+
+        }
+
+
+        // BOOK COVER
+
+        const title = r.title || "Untitled Resource";
+
+        const coverHtml = r.cover_url
+
+          ? `
+
+            <img
+              src="${escapeHtml(r.cover_url)}"
+              alt="Cover of ${escapeHtml(title)}"
+              onerror="this.parentElement.innerHTML='<div class=&quot;fallback-cover&quot;><span>📘</span><h4>${escapeHtml(title)}</h4></div>'"
+            >
+
+          `
+
+          : `
+
+            <div class="fallback-cover grad-${(title.length % 6) + 1}">
+
+              <span>📘</span>
+
+              <h4>${escapeHtml(title)}</h4>
+
+            </div>
+
+          `;
+
+
+        // PHYSICAL BORROWING BUTTON
+
+        const canBorrow =
+          physical.status === "available" &&
+          physical.available > 0;
+
+        const borrowButtonText = canBorrow
+          ? "Borrow Physical Copy"
+          : physical.status === "unknown"
+            ? "Availability Unconfirmed"
+            : "No Copies Available";
+
+
+        // ONLINE READING BUTTON
+
+        const canRead =
+          digital.available &&
+          (
+            digital.mode === "embedded" ||
+            digital.mode === "external"
+          );
+
+
+        // DISPLAY COMPLETE RECORD
+
+        container.innerHTML = `
+
+          <div class="breadcrumb">
+
+            <a href="index.html">Home</a>
+
+            ›
+
+            <a href="results.html?q=">
+              Catalogue
+            </a>
+
+            ›
+
+            <a href="results.html?q=${encodeURIComponent(title)}">
+              Search Results
+            </a>
+
+            ›
+
+            ${escapeHtml(title)}
+
+          </div>
+
+
+          <div class="record-heading">
+
+            <span class="record-label">
+              Library Catalogue Record
+            </span>
+
+            <h1>
+              ${escapeHtml(title)}
+            </h1>
+
+            <p>
+              Bibliographic and physical item information
+            </p>
+
+          </div>
+
+
+          <div class="detail-hero">
+
+
+            <!-- BOOK COVER -->
+
+            <div class="detail-cover-wrap">
+
+              <div class="detail-cover-large">
+
+                ${coverHtml}
+
+              </div>
+
+            </div>
+
+
+            <!-- BOOK INFORMATION -->
+
+            <div class="detail-info-large">
+
+
+              <p class="detail-author-large">
+
+                By
+                <strong>
+                  ${escapeHtml(r.author || "Unknown Author")}
+                </strong>
+
+              </p>
+
+
+              <!-- RATINGS -->
+
+              <div class="star-rating">
+
+                <span class="stars" aria-label="Average rating">
+                  ${getStars(rating.average)}
+                </span>
+
+                <span class="count">
+                  ${Number(rating.average || 0).toFixed(1)}
+                  (${Number(rating.count || 0)}
+                  review${Number(rating.count || 0) === 1 ? "" : "s"})
+                </span>
+
+              </div>
+
+
+              <!-- USER ACTIONS -->
+
+              <div class="detail-actions">
+
+                <button
+                  class="btn-primary"
+                  id="borrow-btn"
+                  onclick="borrow()"
+                  type="button"
+                  ${canBorrow ? "" : "disabled"}
+                >
+
+                  ${borrowButtonText}
+
+                </button>
+
+
+                <button
+                  class="btn-ghost"
+                  id="reader-btn"
+                  onclick="openReader()"
+                  type="button"
+                  ${canRead ? "" : "disabled"}
+                >
+
+                  📖 ${canRead ? "Read Online" : "Online Access Unavailable"}
+
+                </button>
+
+
+                <button
+                  class="btn-fav ${isSaved ? "saved" : ""}"
+                  id="fav-btn"
+                  onclick="toggleFav()"
+                  type="button"
+                >
+
+                  ${isSaved ? "♥ Saved" : "♡ Save to Favourites"}
+
+                </button>
+
+              </div>
+
+
+              <!-- DIGITAL ACCESS -->
+
+              ${buildDigitalStatus(digital)}
+
+
+              <!-- PHYSICAL HOLDINGS -->
+
+              ${buildHoldings(physical, r)}
+
+
+              <!-- BIBLIOGRAPHIC INFORMATION -->
+
+              <h3 class="description-heading">
+                Bibliographic Information
+              </h3>
+
+              <dl class="detail-meta-grid">
+
+                <dt>Resource Type</dt>
+
+                <dd>
+                  ${escapeHtml(r.type || "Not specified")}
+                </dd>
+
+
+                <dt>Publication Year</dt>
+
+                <dd>
+                  ${escapeHtml(String(r.year || "Not specified"))}
+                </dd>
+
+
+                <dt>Author</dt>
+
+                <dd>
+                  ${escapeHtml(r.author || "Unknown Author")}
+                </dd>
+
+
+                ${r.isbn ? `
+
+                  <dt>ISBN</dt>
+
+                  <dd>
+                    ${escapeHtml(r.isbn)}
+                  </dd>
+
+                ` : ""}
+
+
+                ${r.subjects ? `
+
+                  <dt>Subjects</dt>
+
+                  <dd>
+                    ${escapeHtml(r.subjects)}
+                  </dd>
+
+                ` : ""}
+
+
+                ${r.journal ? `
+
+                  <dt>Journal</dt>
+
+                  <dd>
+                    ${escapeHtml(r.journal)}
+                  </dd>
+
+                ` : ""}
+
+
+                ${r.page_count ? `
+
+                  <dt>Page Count</dt>
+
+                  <dd>
+                    ${escapeHtml(String(r.page_count))}
+                  </dd>
+
+                ` : ""}
+
+              </dl>
+
+
+              <!-- DESCRIPTION -->
+
+              <h3 class="description-heading">
+                Description
+              </h3>
+
+              <div class="detail-desc">
+
+                ${escapeHtml(
+                  r.description ||
+                  "No description has been provided for this catalogue record."
+                )}
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- REVIEWS -->
+
+          <section
+            class="reviews-section"
+            aria-labelledby="reviews-heading"
+          >
+
+            <h2 id="reviews-heading">
+              Reader Reviews
+            </h2>
+
+            ${buildReviewForm(user)}
+
+            <div id="reviews-list">
+
+              ${reviewsAvailable
+                ? buildReviews(reviews)
+                : `
+                  <p class="reviews-message">
+                    Reviews could not be loaded at this time.
+                    Please try again later.
+                  </p>
+                `
+              }
+
+            </div>
+
+          </section>
+
+
+          <!-- SIMILAR RESOURCES -->
+
+          ${similar.length ? `
+
+            <section
+              class="similar-section"
+              aria-labelledby="similar-heading"
+            >
+
+              <h2 id="similar-heading">
+                Similar Resources
+              </h2>
+
+              <div class="similar-row">
+
+                ${similar.map(bookCard).join("")}
+
+              </div>
+
+            </section>
+
+          ` : ""}
+
+        `;
+
+
+        // CONNECT STAR SELECTOR
+
+        connectStarSelector();
+
+      } catch (error) {
+
+        console.error("Catalogue record loading error:", error);
+
+        container.innerHTML = `
+
+          <div class="record-error">
+
+            <h2>
+              Unable to Load Catalogue Record
+            </h2>
+
+            <p>
+              ${escapeHtml(error.message || "An unexpected error occurred.")}
+            </p>
+
+            <button
+              class="btn-primary"
+              onclick="window.location.href='index.html'"
+              type="button"
+            >
+              Return to Catalogue
+            </button>
+
+          </div>
+
+        `;
+
+      }
+
+    }
+
+
+    /* ===================================================
+       13. OPEN ONLINE READER
+       =================================================== */
+
+    function openReader() {
+
+      if (!currentDigital || !currentDigital.available) {
+
+        showToast(
+          "A verified digital copy is not available for this item.",
+          true
+        );
+
+        return;
+
+      }
+
+      if (currentDigital.mode === "external") {
+
+        const safeUrl = getSafeHttpUrl(currentDigital.url);
+
+        if (!safeUrl) {
+
+          showToast(
+            "The external digital access link is missing or invalid.",
+            true
+          );
+
+          return;
+
+        }
+
+        window.open(
+          safeUrl,
+          "_blank",
+          "noopener,noreferrer"
+        );
+
+        return;
+
+      }
+
+      if (currentDigital.mode === "embedded") {
+
+        window.location.href =
+          `reader.html?id=${encodeURIComponent(id)}`;
+
+        return;
+
+      }
+
+      showToast(
+        "The digital access method has not been verified.",
+        true
+      );
+
+    }
+
+
+    /* ===================================================
+       14. BORROW PHYSICAL COPY
+       =================================================== */
+
+    async function borrow() {
+
+      if (!isLoggedIn()) {
+
+        window.location.href = "login.html";
+
+        return;
+
+      }
+
+      if (
+        !currentItem ||
+        Number(currentItem.available_copies) < 1
+      ) {
+
+        showToast(
+          "No physical copies are currently available.",
+          true
+        );
+
+        return;
+
+      }
+
+      const button = document.getElementById("borrow-btn");
+
+      if (button) {
+
+        button.disabled = true;
+        button.textContent = "Processing...";
+
+      }
+
+      try {
+
+        const response = await apiFetch("/api/loans", {
+
+          method: "POST",
+
+          body: JSON.stringify({
+
+            itemId: id
+
+          })
+
+        });
+
+        const dueDate = response.dueAt
+          ? new Date(response.dueAt).toLocaleDateString()
+          : "the assigned due date";
+
+        showToast(
+          "Borrowed successfully! Due " + dueDate
+        );
+
+        await load();
+
+      } catch (error) {
+
+        showToast(error.message, true);
+
+        if (button) {
+
+          button.disabled = false;
+          button.textContent = "Borrow Physical Copy";
+
+        }
+
+      }
+
+    }
+
+
+    /* ===================================================
+       15. FAVOURITES
+       =================================================== */
+
+    async function toggleFav() {
+
+      if (!isLoggedIn()) {
+
+        window.location.href = "login.html";
+
+        return;
+
+      }
+
+      const button = document.getElementById("fav-btn");
+
+      if (button) {
+        button.disabled = true;
+      }
+
+      try {
+
+        const response = await apiFetch(
+          `/api/favourites/${encodeURIComponent(id)}`,
+          {
+            method: "POST"
+          }
+        );
+
+        isSaved = response.saved;
+
+        if (button) {
+
+          button.className =
+            `btn-fav ${isSaved ? "saved" : ""}`;
+
+          button.textContent =
+            isSaved ? "♥ Saved" : "♡ Save to Favourites";
+
+          button.disabled = false;
+
+        }
+
+        showToast(
+          isSaved
+            ? "Added to favourites"
+            : "Removed from favourites"
+        );
+
+      } catch (error) {
+
+        showToast(error.message, true);
+
+        if (button) {
+          button.disabled = false;
+        }
+
+      }
+
+    }
+
+
+    /* ===================================================
+       16. SUBMIT REVIEW
+       =================================================== */
+
+    async function submitReview() {
+
+      if (!isLoggedIn()) {
+
+        window.location.href = "login.html";
+
+        return;
+
+      }
+
+      const rating = selectedRating;
+
+      const textarea = document.getElementById("review-body");
+
+      const button = document.getElementById("review-submit");
+
+      if (!textarea) {
+        return;
+      }
+
+      const body = textarea.value.trim();
+
+      if (!rating) {
+
+        showToast(
+          "Please select a star rating.",
+          true
+        );
+
+        return;
+
+      }
+
+      if (!body) {
+
+        showToast(
+          "Please enter your review before submitting.",
+          true
+        );
+
+        textarea.focus();
+
+        return;
+
+      }
+
+      if (button) {
+
+        button.disabled = true;
+        button.textContent = "Submitting...";
+
+      }
+
+      try {
+
+        await apiFetch(
+          `/api/items/${encodeURIComponent(id)}/reviews`,
+          {
+
+            method: "POST",
+
+            body: JSON.stringify({
+
+              rating,
+              body
+
+            })
+
+          }
+        );
+
+        showToast("Review submitted successfully!");
+
+        await load();
+
+      } catch (error) {
+
+        showToast(error.message, true);
+
+        if (button) {
+
+          button.disabled = false;
+          button.textContent = "Submit Review";
+
+        }
+
+      }
+
+    }
+
+
+    /* ===================================================
+       17. HELP WINDOW
+       =================================================== */
+
+    function openHelp() {
+
+      const overlay = document.getElementById("help-overlay");
+
+      overlay.classList.remove("hidden");
+
+      const closeButton = overlay.querySelector(".overlay-close");
+
+      if (closeButton) {
+        closeButton.focus();
+      }
+
+    }
+
+
+    function closeHelp() {
+
+      document.getElementById("help-overlay")
+        .classList.add("hidden");
+
+      const helpButton = document.querySelector(".help-fab");
+
+      if (helpButton) {
+        helpButton.focus();
+      }
+
+    }
+
+
+    document.getElementById("help-overlay")
+      .addEventListener("click", function(event) {
+
+        if (event.target === this) {
+          closeHelp();
+        }
+
+      });
+
+
+    document.addEventListener("keydown", function(event) {
+
+      if (event.key === "Escape") {
+
+        const overlay = document.getElementById("help-overlay");
+
+        if (!overlay.classList.contains("hidden")) {
+          closeHelp();
+        }
+
+      }
+
+    });
+
+
+    /* ===================================================
+       18. INITIALIZATION
+       =================================================== */
+
+    load();
+
+  </script>
+
+</body>
+</html>

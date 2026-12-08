@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Favourites — TUK Library</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo" onclick="window.location.href='index.html'">
+      <span class="logo-mark">TUK</span><span class="logo-text">Library</span>
+    </div>
+    <nav class="topnav" id="topnav"></nav>
+  </header>
+
+  <div class="page-wrap">
+    <div class="breadcrumb"><a href="account.html">Dashboard</a> › Favourites</div>
+    <h1 class="page-title">My Favourites</h1>
+    <p class="page-sub">Books you've saved for later.</p>
+
+    <div class="book-grid" id="favs-grid">Loading…</div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if (!requireLoginOrRedirect()) throw new Error("redirecting");
+
+    async function load() {
+      const c = document.getElementById("favs-grid");
+      try {
+        const { items } = await apiFetch("/api/favourites");
+        if (!items.length) {
+          c.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h2>No favourites yet</h2>
+            <p>Click the heart icon on any book to save it here.</p>
+            <button class="btn-primary" onclick="window.location.href='index.html'">Browse books</button></div>`;
+          return;
+        }
+
+        c.innerHTML = items.map(b => {
+          const cover = b.cover_url ? `<img src="${b.cover_url}" alt="" loading="lazy">` :
+            `<div class="fallback-cover grad-${(b.title.length % 6) + 1}"><span>📘</span><h4>${escapeHtml(b.title)}</h4></div>`;
+          return `
+            <div class="book-card" onclick="window.location.href='detail.html?id=${b.id}'">
+              <div class="book-cover">${cover}</div>
+              <div class="book-title">${escapeHtml(b.title)}</div>
+              <div class="book-author">${escapeHtml(b.author)}</div>
+            </div>`;
+        }).join("");
+      } catch (e) {
+        c.innerHTML = `<p>${escapeHtml(e.message)}</p>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
