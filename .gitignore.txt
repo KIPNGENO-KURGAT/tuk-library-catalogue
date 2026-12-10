@@ -1,8 +1,0 @@
-
-node_modules/
-.env
-server/.env
-server/library.db
-*.sqlite
-*.sqlite3
-.DS_Store

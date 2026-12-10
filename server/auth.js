@@ -4,9 +4,12 @@
 
 const jwt = require("jsonwebtoken");
 
-// In a real production system this secret would come from an
-// environment variable. For a course prototype a constant is fine.
-const JWT_SECRET = "tuk-library-cosc435-secret-key";
+// Load the JWT secret securely from the environment.
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  throw new Error("JWT_SECRET is missing. Check your .env file.");
+}
 const JWT_EXPIRES = "7d";
 
 function signToken(user) {

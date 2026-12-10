@@ -4,6 +4,7 @@
    Phase 5: Verified Digital Access + Existing Library Features
    ============================================================ */
 
+require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const bcrypt = require("bcryptjs");
@@ -11,7 +12,7 @@ const db = require("./db");
 const { signToken, requireAuth, requireAdmin } = require("./auth");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "..", "public")));
@@ -1110,10 +1111,9 @@ app.get("*", (req, res) => {
 /* ============================================================
    SERVER START
    ============================================================ */
-
-app.listen(PORT, () => {
-  console.log(`TUK Library server running at http://localhost:${PORT}`);
-  console.log("Existing catalogue and library features are enabled.");
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`TUK Library server running on port ${PORT}`);
+  console.log("Existing library features are enabled.");
 
   const total = db.prepare(
     "SELECT COUNT(*) AS n FROM items"
