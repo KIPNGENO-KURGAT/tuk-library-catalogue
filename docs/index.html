@@ -36,9 +36,15 @@
 
     html {
       scroll-behavior: smooth;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       margin: 0;
       background: var(--opac-bg);
       color: var(--opac-text);
@@ -80,6 +86,22 @@
       align-items: center;
       justify-content: space-between;
       gap: 20px;
+    }
+
+    .topbar,
+    .opac-navigation,
+    .opac-content,
+    .home-section {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    .opac-navigation a {
+      white-space: nowrap;
     }
 
     .logo {
@@ -328,6 +350,27 @@
 
     .catalogue-note strong {
       color: white;
+    }
+
+    .catalogue-preview-notice {
+      display: none;
+      margin: 18px auto 0;
+      width: 90%;
+      max-width: 1200px;
+      padding: 12px 15px;
+      border: 1px solid #e6c77e;
+      border-left: 4px solid #c58a22;
+      border-radius: 7px;
+      background: #fff8e8;
+      color: #684b16;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    body.dark .catalogue-preview-notice {
+      background: #3a3323;
+      border-color: #80652d;
+      color: #f2dfb4;
     }
 
     /* MAIN CONTENT */
@@ -1123,6 +1166,11 @@
 
   <main class="opac-content" id="main-content">
 
+    <div class="catalogue-preview-notice" id="catalogue-preview-notice" role="status">
+      This is a read-only catalogue preview hosted on GitHub Pages. Live search,
+      sign-in, borrowing and account services require the library application server.
+    </div>
+
     <!-- READING ACTIVITY -->
 
     <section
@@ -1531,34 +1579,37 @@
     function createBookCover(book) {
 
       const title = homeEscape(book.title || "Untitled resource");
-
-      const cover = book.cover_url
-        ? homeEscape(book.cover_url)
-        : "";
+      const rawCover = book.cover_url || book.cover || "";
+      const cover = String(rawCover).trim();
 
       const fallbackIndex =
-        Math.abs(Number(book.fallback_index) || 1) % 6 + 1;
+        Math.abs(Number(book.fallback_index || book.id) || 1) % 6 + 1;
 
-      if (cover) {
+      // Only accept normal web or local relative image paths.
+      const safeCover = /^(https?:\/\/|\/|\.{1,2}\/)/i.test(cover)
+        ? homeEscape(cover)
+        : "";
 
-        return `
-          <img
-            src="${cover}"
-            alt="Cover of ${title}"
-            loading="lazy"
-            onerror="this.replaceWith(createFallbackCover('${title.replace(/'/g, "\\'")}', ${fallbackIndex}))"
-          >
-        `;
-
-      }
-
-      return `
-        <div class="fallback-cover grad-${fallbackIndex}">
+      const fallback = `
+        <div class="fallback-cover grad-${fallbackIndex}" style="display:${safeCover ? "none" : "flex"}">
           <span>📘</span>
           <h4>${title}</h4>
         </div>
       `;
 
+      if (safeCover) {
+        return `
+          <img
+            src="${safeCover}"
+            alt="Cover of ${title}"
+            loading="lazy"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+          >
+          ${fallback}
+        `;
+      }
+
+      return fallback;
     }
 
 
@@ -1623,122 +1674,172 @@
     }
 
 
+    /* HOMEPAGE DATA */
+
+    function getStaticSubjects(items) {
+      const counts = new Map();
+
+      items.forEach(item => {
+        let values = item.subjects || "";
+
+        if (typeof values === "string") {
+          const trimmed = values.trim();
+
+          if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            try {
+              values = JSON.parse(trimmed);
+            } catch {
+              values = trimmed.split(/[;,|]/);
+            }
+          } else {
+            values = trimmed.split(/[;,|]/);
+          }
+        }
+
+        if (!Array.isArray(values)) {
+          values = [values];
+        }
+
+        values.forEach(value => {
+          const name = String(value || "").replace(/_/g, " ").trim();
+          if (!name) return;
+
+          const key = name.toLowerCase();
+          const existing = counts.get(key);
+
+          if (existing) {
+            existing.count += 1;
+          } else {
+            counts.set(key, { name, count: 1 });
+          }
+        });
+      });
+
+      return Array.from(counts.values())
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+        .slice(0, 12)
+        .map(subject => ({
+          subjects: subject.name,
+          n: subject.count
+        }));
+    }
+
+
+    function renderHomeSections(featured, newest, subjects) {
+      const featuredRow = document.getElementById("featured-row");
+      const newestRow = document.getElementById("new-row");
+      const categoryGrid = document.getElementById("cat-grid");
+
+      featuredRow.innerHTML = featured.length
+        ? featured.map(bookCard).join("")
+        : '<p class="section-message">No featured resources are currently available.</p>';
+
+      newestRow.innerHTML = newest.length
+        ? newest.map(bookCard).join("")
+        : '<p class="section-message">No recently added resources are currently available.</p>';
+
+      categoryGrid.innerHTML = subjects.length
+        ? subjects.map(subject => {
+            const rawName = String(subject.subjects || "")
+              .replace(/_/g, " ")
+              .trim();
+
+            const name = homeEscape(rawName);
+            const emoji = CAT_EMOJI[rawName.toLowerCase()] || "📚";
+            const count = Number(subject.n) || 0;
+            const query = encodeURIComponent(rawName);
+
+            return `
+              <div
+                class="cat-card"
+                onclick="window.location.href='results.html?q=&subject=${query}'"
+                tabindex="0"
+                role="link"
+                aria-label="Browse ${name} resources"
+                onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();window.location.href='results.html?q=&subject=${query}'}"
+              >
+                <div class="cat-emoji">${emoji}</div>
+                <div class="cat-name">${name}</div>
+                <div class="cat-count">${count} resource${count === 1 ? "" : "s"}</div>
+              </div>
+            `;
+          }).join("")
+        : '<p class="section-message">No subject categories are currently available.</p>';
+    }
+
+
     /* LOAD HOMEPAGE */
 
     async function loadHome() {
-
-      const featuredRow = document.getElementById("featured-row");
-
-      const newestRow = document.getElementById("new-row");
-
-      const categoryGrid = document.getElementById("cat-grid");
+      const previewNotice = document.getElementById("catalogue-preview-notice");
 
       try {
-
         if (typeof currentUser === "function") {
-
           const user = currentUser();
 
           if (user) {
-
             const banner = document.getElementById("welcome-banner");
-
             const title = document.getElementById("welcome-title");
 
             banner.style.display = "flex";
-
             title.textContent =
               "Welcome back, " + (user.name || "Library Member").split(" ")[0] + "!";
-
           }
-
         }
 
-        const data = await apiFetch("/api/browse");
+        // First try the live Express application API.
+        try {
+          const data = await apiFetch("/api/browse");
 
-        const featured = Array.isArray(data.featured)
-          ? data.featured
-          : [];
+          const featured = Array.isArray(data.featured) ? data.featured : [];
+          const newest = Array.isArray(data.newest) ? data.newest : [];
+          const subjects = Array.isArray(data.subjects) ? data.subjects : [];
 
-        const newest = Array.isArray(data.newest)
-          ? data.newest
-          : [];
+          renderHomeSections(featured, newest, subjects);
+          return;
+        } catch (apiError) {
+          console.info("Live catalogue API unavailable; loading static catalogue preview.", apiError);
+        }
 
-        const subjects = Array.isArray(data.subjects)
-          ? data.subjects
-          : [];
+        // GitHub Pages cannot run Express or SQLite. Use the exported public catalogue JSON.
+        const response = await fetch("catalogue-preview.json", { cache: "no-store" });
 
-        featuredRow.innerHTML = featured.length
-          ? featured.map(bookCard).join("")
-          : '<p class="section-message">No featured resources are currently available.</p>';
+        if (!response.ok) {
+          throw new Error("Could not load catalogue-preview.json (" + response.status + ")");
+        }
 
-        newestRow.innerHTML = newest.length
-          ? newest.map(bookCard).join("")
-          : '<p class="section-message">No recently added resources are currently available.</p>';
+        const preview = await response.json();
+        const items = Array.isArray(preview.items) ? preview.items : [];
 
-        categoryGrid.innerHTML = subjects.length
+        if (!items.length) {
+          throw new Error("The static catalogue preview contains no catalogue records.");
+        }
 
-          ? subjects.map(subject => {
+        const featured = items
+          .filter(item => item.cover_url || item.cover)
+          .slice(0, 8);
 
-              const rawName = String(subject.subjects || "")
-                .replace(/_/g, " ")
-                .trim();
+        const newest = items.slice(0, 8);
+        const subjects = getStaticSubjects(items);
 
-              const name = homeEscape(rawName);
+        renderHomeSections(featured.length ? featured : items.slice(0, 8), newest, subjects);
 
-              const emoji =
-                CAT_EMOJI[rawName.toLowerCase()] || "📚";
-
-              const count = Number(subject.n) || 0;
-
-              const query = encodeURIComponent(rawName);
-
-              return `
-
-                <div
-                  class="cat-card"
-                  onclick="window.location.href='results.html?q=&subject=${query}'"
-                  tabindex="0"
-                  role="link"
-                  aria-label="Browse ${name} resources"
-                  onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();window.location.href='results.html?q=&subject=${query}'}"
-                >
-
-                  <div class="cat-emoji">
-                    ${emoji}
-                  </div>
-
-                  <div class="cat-name">
-                    ${name}
-                  </div>
-
-                  <div class="cat-count">
-                    ${count} resource${count === 1 ? "" : "s"}
-                  </div>
-
-                </div>
-
-              `;
-
-            }).join("")
-
-          : '<p class="section-message">No subject categories are currently available.</p>';
+        if (previewNotice) {
+          previewNotice.style.display = "block";
+        }
 
       } catch (error) {
-
         console.error("Homepage loading error:", error);
 
-        featuredRow.innerHTML =
-          '<p class="section-message">Unable to load featured resources. Please refresh the page and try again.</p>';
+        document.getElementById("featured-row").innerHTML =
+          '<p class="section-message">Unable to load catalogue resources. Check that catalogue-preview.json is in the same folder as index.html.</p>';
 
-        newestRow.innerHTML =
-          '<p class="section-message">Unable to load recently added resources.</p>';
+        document.getElementById("new-row").innerHTML =
+          '<p class="section-message">The catalogue preview could not be loaded.</p>';
 
-        categoryGrid.innerHTML =
-          '<p class="section-message">Unable to load subject categories.</p>';
-
+        document.getElementById("cat-grid").innerHTML =
+          '<p class="section-message">Subject categories are unavailable until the catalogue preview loads.</p>';
       }
-
     }
 
 
